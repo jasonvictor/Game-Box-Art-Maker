@@ -1,0 +1,30 @@
+{
+  "name": "game-box-maker",
+  "version": "1.0.0",
+  "description": "300 DPI full-wrap video game box cover insert studio & CLI — 100%-scale printable PDF output for Nintendo Switch 2, Xbox, and Steam (PC).",
+  "license": "Apache-2.0",
+  "author": "Jason Victor",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "game-box",
+    "cover-art",
+    "printable-pdf",
+    "300dpi",
+    "nintendo-switch-2",
+    "xbox",
+    "steam",
+    "steamgriddb",
+    "digital-game-gift"
+  ],
+  "bin": {
+    "game-box-pdf": "./bin/game-box-pdf.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "generate": "node bin/game-box-pdf.mjs",
+    "build-samples": "node bin/game-box-pdf.mjs presets/switch2-astral-riders.json -o output/switch2-astral-riders.pdf && node bin/game-box-pdf.mjs presets/xbox-aegis-vanguard.json -o output/xbox-aegis-vanguard.pdf && node bin/game-box-pdf.mjs presets/steam-neon-sovereign.json -o output/steam-neon-sovereign.pdf",
+    "test": "node test/verify-all.mjs"
+  }
+}

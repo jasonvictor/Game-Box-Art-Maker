@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "state": {
+    "platform": "steam",
+    "sheetSize": "a4",
+    "includeCropMarks": true,
+    "includeFoldGuides": true,
+    "includeScaleRuler": true,
+    "title": "NEON SOVEREIGN",
+    "subtitle": "DIRECTORS CUT",
+    "editionBadge": "STEAM DIGITAL GIFT",
+    "frontCallout": "STEAM DECK VERIFIED",
+    "publisher": "ARCANE LOOM",
+    "developer": "NORTHLIGHT COLLECTIVE",
+    "artTheme": "cyber-citadel",
+    "accentColor": "#66C0F4",
+    "titlePosition": "bottom",
+    "titleScale": 1,
+    "showFrontTitle": true,
+    "spineStyle": "dark",
+    "spineOrientation": "top-down",
+    "esrb": "T",
+    "esrbDescriptors": "Violence, Mild Blood, Suggestive Themes, Language",
+    "esrbInteract": "Steam Workshop Mod Support",
+    "backHeadline": "REWRITE THE CODE OF A RAIN-SOAKED METROPOLIS",
+    "backBlurb": "Step into an atmospheric immersive sim where every neural implant, security grid, and faction alliance bends to your choices. Hack towering arcologies, craft custom cyberware builds, and shape the fate of New Veridia.",
+    "features": [
+      "Deep branching narrative with 5 distinct endings and full voice acting",
+      "Ultrawide 21:9/32:9 support, DLSS/FSR, and uncapped frame rates",
+      "Steam Deck Verified with cloud saves and full Steam Workshop tools"
+    ],
+    "screenshotCaptions": [
+      "Upper Spire Rain District",
+      "Neural Breaching Matrix",
+      "Syndicate Conclave Choice"
+    ],
+    "switchPlayers": {
+      "tv": "1",
+      "tabletop": "1",
+      "handheld": "1"
+    },
+    "switchSpecs": "Pro Controller Compatible  •  Save Data Cloud  •  32 GB",
+    "xboxBadges": [
+      "4K ULTRA HD",
+      "HDR10",
+      "60 FPS+",
+      "CLOUD SAVES"
+    ],
+    "xboxSpecs": {
+      "players": "Single Player",
+      "online": "Leaderboards & Mods",
+      "storage": "55 GB SSD",
+      "audio": "Spatial 3D Audio"
+    },
+    "steamFeatures": [
+      "Single-player",
+      "Steam Achievements",
+      "Full Controller Support",
+      "Steam Workshop",
+      "Steam Cloud",
+      "Steam Deck Verified"
+    ],
+    "steamDeckStatus": "VERIFIED",
+    "sysReqMin": {
+      "os": "Windows 10 64-bit / macOS 14+ / SteamOS",
+      "cpu": "Intel Core i5-10400 / Apple M1 Pro / Ryzen 5 3600",
+      "ram": "16 GB RAM",
+      "gpu": "GTX 1660 Super / Radeon RX 5600 XT (6 GB)",
+      "storage": "55 GB SSD available space"
+    },
+    "sysReqRec": {
+      "os": "Windows 11 64-bit / macOS 15+ / SteamOS 3.6",
+      "cpu": "Intel Core i7-12700 / Apple M3 Pro / Ryzen 7 5800X3D",
+      "ram": "16 GB RAM",
+      "gpu": "RTX 3070 / Radeon RX 6800 (8 GB+)",
+      "storage": "55 GB NVMe SSD"
+    },
+    "giftMode": "gift",
+    "giftTo": "",
+    "giftFrom": "",
+    "giftCode": "XXXXX-XXXXX-XXXXX",
+    "giftBadgeText": "NOT FOR RESALE — DIGITAL STEAM GIFT",
+    "barcodeDigits": "791483209518",
+    "legalText": "© 2026 Valve Corporation. Steam and the Steam logo are trademarks and/or registered trademarks of Valve Corporation in the U.S. and/or other countries. NOT FOR RESALE.",
+    "images": {
+      "frontArt": null,
+      "backArt": null,
+      "titleLogo": null,
+      "screen1": null,
+      "screen2": null,
+      "screen3": null
+    },
+    "frontArtTransform": {
+      "zoom": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "dim": 0.22
+    },
+    "backArtDim": 0.72,
+    "backVisibility": {
+      "topAccentBar": true,
+      "backArt": true,
+      "headline": true,
+      "blurb": true,
+      "features": true,
+      "feat1": true,
+      "feat2": true,
+      "feat3": true,
+      "screenshots": true,
+      "shot1": true,
+      "shot2": true,
+      "shot3": true,
+      "screenshotCaptions": true,
+      "specsBlock": true,
+      "switchPlayModes": true,
+      "switchSpecsStrip": true,
+      "xboxBadges": true,
+      "xboxSpecsGrid": true,
+      "steamFeatures": true,
+      "steamSysReq": true,
+      "backEsrb": true,
+      "giftBox": true,
+      "giftHeader": true,
+      "giftCode": true,
+      "giftToFrom": true,
+      "legal": true
+    }
+  }
+}

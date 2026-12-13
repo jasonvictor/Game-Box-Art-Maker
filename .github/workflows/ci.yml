@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Syntax check JavaScript modules
+        run: |
+          node --check server.mjs
+          node --check bin/game-box-pdf.mjs
+          node --check src/specs.js
+          node --check src/pdf-writer.js
+          node --check src/canvas-renderer.js
+          node --check src/cli-pdf-composer.js
+          node --check src/app.js
+
+      - name: Run PDF scale & proxy verification suite
+        run: npm test

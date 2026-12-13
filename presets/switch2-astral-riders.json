@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "state": {
+    "platform": "switch2",
+    "sheetSize": "letter",
+    "includeCropMarks": true,
+    "includeFoldGuides": true,
+    "includeScaleRuler": true,
+    "title": "ASTRAL RIDERS",
+    "subtitle": "HORIZON PROTOCOL",
+    "editionBadge": "DIGITAL GIFT EDITION",
+    "frontCallout": "FULL GAME DOWNLOAD",
+    "publisher": "HYPERION INTERACTIVE",
+    "developer": "STARFORGE KYOTO",
+    "artTheme": "crimson-nebula",
+    "accentColor": "#FFD166",
+    "titlePosition": "bottom",
+    "titleScale": 1,
+    "showFrontTitle": true,
+    "spineStyle": "red",
+    "spineOrientation": "top-down",
+    "esrb": "T",
+    "esrbDescriptors": "Sci-Fi Violence, Mild Language, In-Game Purchases",
+    "esrbInteract": "Users Interact",
+    "backHeadline": "SOAR BEYOND THE SHATTERED ORBIT",
+    "backBlurb": "Command a customizable grav-skiff across drifting megastructures and molten sky-seas. Master high-velocity aerial combat, forge alliances across six frontier colonies, and uncover the signal hidden inside the Crimson Rift.",
+    "features": [
+      "Seamless 60 FPS open-sky exploration built for Nintendo Switch 2",
+      "Drop-in local wireless & online squad co-op for up to 4 pilots",
+      "Dynamic HDR weather systems and HD Rumble 2 flight telemetry"
+    ],
+    "screenshotCaptions": [
+      "High-G Canyon Pursuit",
+      "Modular Skiff Hangar",
+      "Orbital Titan Boss Raid"
+    ],
+    "switchPlayers": {
+      "tv": "1–4",
+      "tabletop": "1–4",
+      "handheld": "1"
+    },
+    "switchSpecs": "Pro Controller Compatible  •  Save Data Cloud  •  4K HDR (Docked)  •  28.4 GB",
+    "xboxBadges": [
+      "4K ULTRA HD",
+      "HDR10",
+      "60 FPS+",
+      "SMART DELIVERY",
+      "CLOUD SAVES"
+    ],
+    "xboxSpecs": {
+      "players": "1–2 Local",
+      "online": "2–4 Online Co-op",
+      "storage": "48 GB Minimum",
+      "audio": "Spatial Audio / Dolby Atmos"
+    },
+    "steamFeatures": [
+      "Single-player",
+      "Online Co-op",
+      "Steam Achievements",
+      "Full Controller Support",
+      "Steam Cloud",
+      "Steam Deck Verified"
+    ],
+    "steamDeckStatus": "VERIFIED",
+    "sysReqMin": {
+      "os": "Windows 10/11 64-bit",
+      "cpu": "Intel Core i5-10400 / Ryzen 5 3600",
+      "ram": "16 GB RAM",
+      "gpu": "GeForce RTX 2060 / Radeon RX 6600",
+      "storage": "45 GB SSD available space"
+    },
+    "sysReqRec": {
+      "os": "Windows 11 64-bit / SteamOS 3+",
+      "cpu": "Intel Core i7-12700K / Ryzen 7 5800X",
+      "ram": "16 GB RAM",
+      "gpu": "GeForce RTX 3070 / Radeon RX 6800 XT",
+      "storage": "45 GB NVMe SSD"
+    },
+    "giftMode": "gift",
+    "giftTo": "",
+    "giftFrom": "",
+    "giftCode": "XXXX-XXXX-XXXX-XXXX",
+    "giftBadgeText": "DIGITAL GAME GIFT — NOT FOR RESALE",
+    "barcodeDigits": "045496599843",
+    "legalText": "© 2026 Publisher Inc. All rights reserved. Nintendo Switch is a trademark of Nintendo. Digital game gift insert — full game redeemable via Nintendo eShop.",
+    "images": {
+      "frontArt": null,
+      "backArt": null,
+      "titleLogo": null,
+      "screen1": null,
+      "screen2": null,
+      "screen3": null
+    },
+    "frontArtTransform": {
+      "zoom": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "dim": 0.22
+    },
+    "backArtDim": 0.72,
+    "backVisibility": {
+      "topAccentBar": true,
+      "backArt": true,
+      "headline": true,
+      "blurb": true,
+      "features": true,
+      "feat1": true,
+      "feat2": true,
+      "feat3": true,
+      "screenshots": true,
+      "shot1": true,
+      "shot2": true,
+      "shot3": true,
+      "screenshotCaptions": true,
+      "specsBlock": true,
+      "switchPlayModes": true,
+      "switchSpecsStrip": true,
+      "xboxBadges": true,
+      "xboxSpecsGrid": true,
+      "steamFeatures": true,
+      "steamSysReq": true,
+      "backEsrb": true,
+      "giftBox": true,
+      "giftHeader": true,
+      "giftCode": true,
+      "giftToFrom": true,
+      "legal": true
+    }
+  }
+}
