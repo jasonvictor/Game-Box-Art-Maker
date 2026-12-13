@@ -96,6 +96,11 @@
       "offsetY": 0,
       "dim": 0.22
     },
+    "backArtTransform": {
+      "zoom": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
     "backArtDim": 0.72,
     "backVisibility": {
       "topAccentBar": true,

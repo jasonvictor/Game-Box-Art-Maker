@@ -431,6 +431,7 @@
           screen3: null
         },
         frontArtTransform: { zoom: 1.0, offsetX: 0, offsetY: 0, dim: 0.22 },
+        backArtTransform: { zoom: 1.0, offsetX: 0, offsetY: 0 },
         backArtDim: 0.72
       }
     },
@@ -519,6 +520,7 @@
           screen3: null
         },
         frontArtTransform: { zoom: 1.0, offsetX: 0, offsetY: 0, dim: 0.24 },
+        backArtTransform: { zoom: 1.0, offsetX: 0, offsetY: 0 },
         backArtDim: 0.72
       }
     },
@@ -608,6 +610,7 @@
           screen3: null
         },
         frontArtTransform: { zoom: 1.0, offsetX: 0, offsetY: 0, dim: 0.22 },
+        backArtTransform: { zoom: 1.0, offsetX: 0, offsetY: 0 },
         backArtDim: 0.72
       }
     }

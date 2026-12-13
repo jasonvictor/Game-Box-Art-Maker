@@ -494,8 +494,10 @@ class InsertPdfCanvas {
     const dw = imgEntry.widthPx * scale;
     const dh = imgEntry.heightPx * scale;
 
-    const leftPt = this.x(xMm) + (boxWPt - dw) / 2 + (offX / 100) * (boxWPt * 0.45);
-    const botPt = this.y(yMm + hMm) + (boxHPt - dh) / 2 - (offY / 100) * (boxHPt * 0.45);
+    const maxPanX = Math.max(boxWPt * 0.45, (dw - boxWPt) / 2);
+    const maxPanY = Math.max(boxHPt * 0.45, (dh - boxHPt) / 2);
+    const leftPt = this.x(xMm) + (boxWPt - dw) / 2 + (offX / 100) * maxPanX;
+    const botPt = this.y(yMm + hMm) + (boxHPt - dh) / 2 - (offY / 100) * maxPanY;
 
     this.save();
     this.clipRect(xMm, yMm, wMm, hMm);
@@ -728,6 +730,7 @@ function generateCoverPdfBuffer(rawState, options = {}) {
     platform: platform.id,
     images: { ...defaultBase.images, ...(rawState.images || {}) },
     frontArtTransform: { ...defaultBase.frontArtTransform, ...(rawState.frontArtTransform || {}) },
+    backArtTransform: { ...defaultBase.backArtTransform, ...(rawState.backArtTransform || {}) },
     backVisibility: { ...(defaultBase.backVisibility || {}), ...(rawState.backVisibility || {}) },
     switchPlayers: { ...defaultBase.switchPlayers, ...(rawState.switchPlayers || {}) },
     xboxSpecs: { ...defaultBase.xboxSpecs, ...(rawState.xboxSpecs || {}) },
@@ -771,7 +774,7 @@ function generateCoverPdfBuffer(rawState, options = {}) {
   const vis = state.backVisibility || {};
   c.fillRect(0, 0, panelW, H, platform.backBgDefault);
   if (vis.backArt !== false && embedded.backArt) {
-    c.drawImageCover(embedded.backArt, 0, 0, panelW, H);
+    c.drawImageCover(embedded.backArt, 0, 0, panelW, H, state.backArtTransform);
     const backDim = Math.max(0, Math.min(0.96, Number(state.backArtDim ?? 0.72)));
     if (backDim > 0.005) {
       c.save();

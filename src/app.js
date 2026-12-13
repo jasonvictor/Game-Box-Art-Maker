@@ -195,15 +195,31 @@
   }
 
   function updatePanControlsUI() {
-    const canPan = Boolean(loadedImages.frontArt) && (activeView === 'full' || activeView === 'front');
-    const isPanned =
+    const canPanFront =
+      Boolean(loadedImages.frontArt) && (activeView === 'full' || activeView === 'front');
+    const canPanBack =
+      Boolean(loadedImages.backArt) &&
+      state.backVisibility?.backArt !== false &&
+      (activeView === 'full' || activeView === 'back');
+    const canPan = canPanFront || canPanBack;
+
+    const frontPanned =
       Math.abs(Number(state.frontArtTransform?.offsetX) || 0) > 0.5 ||
       Math.abs(Number(state.frontArtTransform?.offsetY) || 0) > 0.5;
+    const backPanned =
+      Math.abs(Number(state.backArtTransform?.offsetX) || 0) > 0.5 ||
+      Math.abs(Number(state.backArtTransform?.offsetY) || 0) > 0.5;
+    const isPanned = (canPanFront && frontPanned) || (canPanBack && backPanned);
 
     previewCanvas.classList.toggle('is-pannable', canPan);
 
     const hint = el('pan-hint');
-    if (hint) hint.hidden = !canPan || isPanned;
+    if (hint) {
+      if (canPanFront && canPanBack) hint.textContent = 'Drag front or back art to reposition';
+      else if (canPanBack) hint.textContent = 'Drag back art to reposition';
+      else hint.textContent = 'Drag front art to reposition';
+      hint.hidden = !canPan || isPanned;
+    }
 
     const resetBtn = el('btn-reset-pan');
     if (resetBtn) resetBtn.hidden = !canPan || !isPanned;
@@ -374,6 +390,10 @@
     el('val-art-zoom').textContent = `${Math.round(zoom * 100)}%`;
     el('art-dim').value = String(dim);
     el('val-art-dim').textContent = `${Math.round(dim * 100)}%`;
+
+    const backZoom = Number(state.backArtTransform?.zoom) || 1;
+    el('back-art-zoom').value = String(backZoom);
+    el('val-back-zoom').textContent = `${Math.round(backZoom * 100)}%`;
 
     const backDim = Number(state.backArtDim ?? 0.72);
     el('back-art-dim').value = String(backDim);
@@ -549,6 +569,10 @@
       frontArtTransform: {
         ...fallback.frontArtTransform,
         ...(nextState.frontArtTransform || {})
+      },
+      backArtTransform: {
+        ...fallback.backArtTransform,
+        ...(nextState.backArtTransform || {})
       },
       backVisibility: {
         ...(fallback.backVisibility || {}),
@@ -1013,6 +1037,9 @@
                 el('val-art-zoom').textContent = '100%';
                 el('chk-show-title').checked = false;
               } else if (slot === 'backArt') {
+                state.backArtTransform = { zoom: 1.0, offsetX: 0, offsetY: 0 };
+                el('back-art-zoom').value = '1';
+                el('val-back-zoom').textContent = '100%';
                 state.backVisibility.backArt = true;
               }
             });
@@ -1332,6 +1359,9 @@
         state.showFrontTitle = true;
         el('chk-show-title').checked = true;
       } else if (slot === 'backArt') {
+        state.backArtTransform = { zoom: 1.0, offsetX: 0, offsetY: 0 };
+        el('back-art-zoom').value = '1';
+        el('val-back-zoom').textContent = '100%';
         state.backVisibility.backArt = true;
         syncVisibilityControlsUI();
       } else if (slot === 'screen1' || slot === 'screen2' || slot === 'screen3') {
@@ -1577,6 +1607,13 @@
       scheduleRender();
     });
 
+    el('back-art-zoom').addEventListener('input', (e) => {
+      if (!state.backArtTransform) state.backArtTransform = { zoom: 1.0, offsetX: 0, offsetY: 0 };
+      state.backArtTransform.zoom = parseFloat(e.target.value);
+      el('val-back-zoom').textContent = `${Math.round(state.backArtTransform.zoom * 100)}%`;
+      scheduleRender();
+    });
+
     el('back-art-dim').addEventListener('input', (e) => {
       state.backArtDim = parseFloat(e.target.value);
       el('val-back-dim').textContent = `${Math.round(state.backArtDim * 100)}%`;
@@ -1788,8 +1825,15 @@
     });
 
     el('btn-reset-pan')?.addEventListener('click', () => {
-      state.frontArtTransform.offsetX = 0;
-      state.frontArtTransform.offsetY = 0;
+      if (activeView === 'full' || activeView === 'front') {
+        state.frontArtTransform.offsetX = 0;
+        state.frontArtTransform.offsetY = 0;
+      }
+      if (activeView === 'full' || activeView === 'back') {
+        if (!state.backArtTransform) state.backArtTransform = { zoom: 1.0, offsetX: 0, offsetY: 0 };
+        state.backArtTransform.offsetX = 0;
+        state.backArtTransform.offsetY = 0;
+      }
       scheduleRender();
     });
 
@@ -1798,35 +1842,66 @@
       scheduleRender();
     });
 
-    // Drag-to-pan Front Key Art directly on preview canvas
-    let dragging = false;
+    // Drag-to-pan Front & Back Key Art directly on preview canvas
+    let dragTarget = null; // 'front' | 'back' | null
     let lastX = 0;
     let lastY = 0;
     previewCanvas.addEventListener('pointerdown', (e) => {
-      if (!loadedImages.frontArt || (activeView !== 'full' && activeView !== 'front')) return;
-      dragging = true;
+      const canPanFront = Boolean(loadedImages.frontArt);
+      const canPanBack = Boolean(loadedImages.backArt) && state.backVisibility?.backArt !== false;
+
+      if (activeView === 'front') {
+        if (!canPanFront) return;
+        dragTarget = 'front';
+      } else if (activeView === 'back') {
+        if (!canPanBack) return;
+        dragTarget = 'back';
+      } else if (activeView === 'full') {
+        const rect = previewCanvas.getBoundingClientRect();
+        const relX = rect.width > 0 ? (e.clientX - rect.left) / rect.width : 0.5;
+        const geom = Specs.getLayoutGeometry(state.platform);
+        const backEndRatio = geom.mm.back.w / geom.mm.width;
+        const frontStartRatio = geom.mm.front.x / geom.mm.width;
+
+        if (relX <= backEndRatio && canPanBack) {
+          dragTarget = 'back';
+        } else if (relX >= frontStartRatio && canPanFront) {
+          dragTarget = 'front';
+        } else {
+          return;
+        }
+      } else {
+        return;
+      }
+
       lastX = e.clientX;
       lastY = e.clientY;
       previewCanvas.setPointerCapture(e.pointerId);
     });
     previewCanvas.addEventListener('pointermove', (e) => {
-      if (!dragging || !loadedImages.frontArt) return;
+      if (!dragTarget) return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
-      state.frontArtTransform.offsetX = Math.max(
+
+      const targetTransform =
+        dragTarget === 'back'
+          ? (state.backArtTransform ||= { zoom: 1.0, offsetX: 0, offsetY: 0 })
+          : state.frontArtTransform;
+
+      targetTransform.offsetX = Math.max(
         -100,
-        Math.min(100, (state.frontArtTransform.offsetX || 0) + dx * 0.35)
+        Math.min(100, (targetTransform.offsetX || 0) + dx * 0.35)
       );
-      state.frontArtTransform.offsetY = Math.max(
+      targetTransform.offsetY = Math.max(
         -100,
-        Math.min(100, (state.frontArtTransform.offsetY || 0) + dy * 0.35)
+        Math.min(100, (targetTransform.offsetY || 0) + dy * 0.35)
       );
       scheduleRender();
     });
     const endDrag = () => {
-      dragging = false;
+      dragTarget = null;
     };
     previewCanvas.addEventListener('pointerup', endDrag);
     previewCanvas.addEventListener('pointercancel', endDrag);

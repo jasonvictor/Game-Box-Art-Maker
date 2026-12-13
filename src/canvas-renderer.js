@@ -84,8 +84,10 @@
     const dw = iw * baseScale;
     const dh = ih * baseScale;
 
-    const dx = x + (w - dw) / 2 + (offX / 100) * (w * 0.45);
-    const dy = y + (h - dh) / 2 + (offY / 100) * (h * 0.45);
+    const maxPanX = Math.max(w * 0.45, (dw - w) / 2);
+    const maxPanY = Math.max(h * 0.45, (dh - h) / 2);
+    const dx = x + (w - dw) / 2 + (offX / 100) * maxPanX;
+    const dy = y + (h - dh) / 2 + (offY / 100) * maxPanY;
 
     ctx.save();
     ctx.beginPath();
@@ -1488,7 +1490,7 @@
 
     // Optional full-bleed Back Cover Key Art with adjustable readability scrim (0%..95%)
     if (vis.backArt !== false && images && images.backArt) {
-      drawImageCover(ctx, images.backArt, bx, by, bw, bh, { zoom: 1.0 });
+      drawImageCover(ctx, images.backArt, bx, by, bw, bh, state.backArtTransform);
       const backDim = Math.max(0, Math.min(0.96, Number(state.backArtDim ?? 0.72)));
       if (backDim > 0.005) {
         const scrim = ctx.createLinearGradient(bx, by, bx, by + bh);

@@ -547,6 +547,7 @@ input[type="range"] {
 #val-title-scale,
 #val-art-zoom,
 #val-art-dim,
+#val-back-zoom,
 #val-back-dim {
   font-variant-numeric: tabular-nums;
 }
