@@ -16,29 +16,16 @@
       </div>
       <div>
         <h1>Game Box Maker</h1>
-        <p class="subtitle">300 DPI Full-Wrap Cover Studio • 100%-Scale Printable PDF Output</p>
+        <p class="subtitle">300 DPI Full-Wrap Cover Studio • 100%-Scale Printable PDF</p>
       </div>
     </div>
 
     <div class="topbar-actions">
-      <div class="preset-group">
-        <label for="preset-select" class="topbar-label">Template:</label>
-        <select id="preset-select" name="preset">
-          <option value="switch2-chrono">Switch 2 — Astral Riders</option>
-          <option value="xbox-vanguard">Xbox Series X — Aegis Vanguard</option>
-          <option value="steam-clockwork">Steam PC — Neon Sovereign</option>
-        </select>
-      </div>
-
-      <button type="button" id="btn-open-sgdb" class="btn btn-sgdb">
-        <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
-        <span>Search SteamGridDB</span>
-      </button>
       <div class="topbar-group">
         <button type="button" id="btn-import-json" class="btn btn-secondary">Load JSON</button>
         <input type="file" id="input-import-json" accept=".json,application/json" class="visually-hidden">
         <button type="button" id="btn-export-json" class="btn btn-secondary">Save JSON</button>
-        <button type="button" id="btn-print-help" class="btn btn-ghost">Print &amp; Fold Guide</button>
+        <button type="button" id="btn-print-help" class="btn btn-ghost">Print Guide</button>
       </div>
       <span class="topbar-divider" aria-hidden="true"></span>
       <button type="button" id="btn-download-pdf" class="btn btn-primary">
@@ -49,148 +36,268 @@
   </header>
 
   <main class="workspace">
-    <!-- Left Inspector Sidebar -->
-    <aside class="inspector" aria-label="Cover Configuration">
-      <form id="cover-form" action="#export" method="post" novalidate>
+    <!-- Left Guided Studio Sidebar -->
+    <aside class="inspector" aria-label="Cover Creation Workflow">
+      <nav class="studio-stepper" aria-label="Cover creation steps">
+        <button type="button" class="step-btn is-active" data-step="platform" aria-current="step">
+          <span class="step-num" aria-hidden="true">1</span>
+          <span class="step-label">Platform</span>
+        </button>
+        <button type="button" class="step-btn" data-step="game">
+          <span class="step-num" aria-hidden="true">2</span>
+          <span class="step-label">Game</span>
+        </button>
+        <button type="button" class="step-btn" data-step="artwork">
+          <span class="step-num" aria-hidden="true">3</span>
+          <span class="step-label">Artwork</span>
+        </button>
+        <button type="button" class="step-btn" data-step="details">
+          <span class="step-num" aria-hidden="true">4</span>
+          <span class="step-label">Details</span>
+        </button>
+      </nav>
 
-        <!-- Section 1: Platform & Print Sheet -->
-        <details class="inspector-section" open>
-          <summary>Platform &amp; Printable PDF Sheet</summary>
-          <div class="section-body">
-            <fieldset class="radio-card-group">
-              <legend>Target Physical Case (300 DPI Exact Dimensions)</legend>
-              <div class="platform-cards">
-                <div class="radio-card-wrap">
-                  <input type="radio" id="plat-switch2" name="platform" value="switch2" class="visually-hidden" checked>
-                  <label for="plat-switch2" class="platform-card" data-plat="switch2">
-                    <span class="plat-dot plat-dot-switch"></span>
-                    <span class="plat-title">Nintendo Switch 2</span>
-                    <span class="plat-dims">206 × 159 mm • 10.5 mm spine</span>
-                  </label>
-                </div>
+      <form id="cover-form" class="inspector-scroll" action="#export" method="post" novalidate>
 
-                <div class="radio-card-wrap">
-                  <input type="radio" id="plat-xbox" name="platform" value="xbox" class="visually-hidden">
-                  <label for="plat-xbox" class="platform-card" data-plat="xbox">
-                    <span class="plat-dot plat-dot-xbox"></span>
-                    <span class="plat-title">Xbox (One / Series X)</span>
-                    <span class="plat-dims">272 × 183 mm • 13.5 mm spine</span>
-                  </label>
-                </div>
+        <!-- ==================== STEP 1: PLATFORM ==================== -->
+        <section id="step-panel-platform" class="step-panel" data-step-panel="platform" aria-labelledby="step1-heading">
+          <header class="step-intro">
+            <h2 id="step1-heading">Choose Physical Case Platform</h2>
+            <p>Select the replacement case you are printing for. Dimensions, spine width, and paper fit update automatically.</p>
+          </header>
 
-                <div class="radio-card-wrap">
-                  <input type="radio" id="plat-steam" name="platform" value="steam" class="visually-hidden">
-                  <label for="plat-steam" class="platform-card" data-plat="steam">
-                    <span class="plat-dot plat-dot-steam"></span>
-                    <span class="plat-title">Steam (PC DVD Case)</span>
-                    <span class="plat-dims">272 × 183 mm • 13.5 mm spine</span>
-                  </label>
-                </div>
-              </div>
-            </fieldset>
-
-            <div class="field">
-              <label for="sheet-size">PDF Paper / Trim Mode</label>
-              <select id="sheet-size" name="sheetSize">
-                <option value="letter">US Letter Landscape (11 × 8.5 in) + Trim Marks</option>
-                <option value="a4">A4 Landscape (297 × 210 mm) + Trim Marks</option>
-                <option value="legal">US Legal Landscape (14 × 8.5 in) + Trim Marks</option>
-                <option value="tabloid">Tabloid / Ledger (17 × 11 in) + Trim Marks</option>
-                <option value="trim">Exact 1:1 Insert Trim Size (Borderless Page)</option>
-              </select>
-            </div>
-
-            <div id="sheet-fit-banner" class="fit-banner fit-good" role="status" aria-live="polite">
-              Fits US Letter cleanly with crop marks &amp; 50 mm scale check ruler.
-            </div>
-
-            <fieldset class="checkbox-row-group" id="print-marks-fieldset">
-              <legend>Exterior Sheet Guides (Outside Trim Area)</legend>
-              <div class="check-grid">
-                <label class="check-item" for="chk-crop">
-                  <input type="checkbox" id="chk-crop" name="includeCropMarks" checked>
-                  <span>Corner Trim Marks</span>
-                </label>
-                <label class="check-item" for="chk-fold">
-                  <input type="checkbox" id="chk-fold" name="includeFoldGuides" checked>
-                  <span>Spine Fold Ticks</span>
-                </label>
-                <label class="check-item" for="chk-ruler">
-                  <input type="checkbox" id="chk-ruler" name="includeScaleRuler" checked>
-                  <span>50 mm Scale Check Bar</span>
+          <fieldset class="radio-card-group">
+            <legend class="visually-hidden">Target Physical Case (300 DPI Exact Dimensions)</legend>
+            <div class="platform-cards">
+              <div class="radio-card-wrap">
+                <input type="radio" id="plat-switch2" name="platform" value="switch2" class="visually-hidden" checked>
+                <label for="plat-switch2" class="platform-card" data-plat="switch2">
+                  <span class="plat-dot plat-dot-switch"></span>
+                  <span class="plat-title">Nintendo Switch 2</span>
+                  <span class="plat-dims">206 × 159 mm • 10.5 mm spine • Fits US Letter &amp; A4</span>
                 </label>
               </div>
-            </fieldset>
+
+              <div class="radio-card-wrap">
+                <input type="radio" id="plat-xbox" name="platform" value="xbox" class="visually-hidden">
+                <label for="plat-xbox" class="platform-card" data-plat="xbox">
+                  <span class="plat-dot plat-dot-xbox"></span>
+                  <span class="plat-title">Xbox (One / Series X)</span>
+                  <span class="plat-dims">272 × 183 mm • 13.5 mm spine • Standard DVD case</span>
+                </label>
+              </div>
+
+              <div class="radio-card-wrap">
+                <input type="radio" id="plat-steam" name="platform" value="steam" class="visually-hidden">
+                <label for="plat-steam" class="platform-card" data-plat="steam">
+                  <span class="plat-dot plat-dot-steam"></span>
+                  <span class="plat-title">Steam (PC DVD Case)</span>
+                  <span class="plat-dims">272 × 183 mm • 13.5 mm spine • Standard PC case</span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="step-nav-footer">
+            <button type="button" id="btn-next-game" class="btn btn-primary btn-full">
+              <span>Next: Find Game on SteamGridDB</span>
+              <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5"/></svg>
+            </button>
           </div>
-        </details>
 
-        <!-- Section 2: Front Cover & Key Art -->
-        <details class="inspector-section" open>
-          <summary>Front Cover, Title &amp; Key Art</summary>
-          <div class="section-body">
-            <div class="sgdb-inline-callout">
-              <div class="sgdb-inline-copy">
-                <strong>SteamGridDB Lookup</strong>
-                <span>Auto-fill game title, front box art, back hero art &amp; clear logos.</span>
-              </div>
-              <button type="button" id="btn-open-sgdb-inline" class="btn btn-sgdb btn-sm">
-                Find Game
-              </button>
-            </div>
-
-            <div class="field">
-              <label for="game-title">Game Title</label>
-              <input type="text" id="game-title" name="title" maxlength="60" required>
-            </div>
-
-            <div class="field-row">
+          <details class="quick-start-details">
+            <summary>Or load a built-in sample template</summary>
+            <div class="quick-start-body">
               <div class="field">
-                <label for="game-subtitle">Subtitle</label>
-                <input type="text" id="game-subtitle" name="subtitle" maxlength="50">
-              </div>
-              <div class="field">
-                <label for="accent-color">Accent Color</label>
-                <input type="color" id="accent-color" name="accentColor" value="#FFD166">
-              </div>
-            </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="edition-badge">Edition Pill</label>
-                <input type="text" id="edition-badge" name="editionBadge" maxlength="36">
-              </div>
-              <div class="field">
-                <label for="front-callout">Top Header Badge</label>
-                <input type="text" id="front-callout" name="frontCallout" maxlength="32">
-              </div>
-            </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="publisher">Publisher</label>
-                <input type="text" id="publisher" name="publisher" maxlength="36">
-              </div>
-              <div class="field">
-                <label for="art-theme">Procedural Backdrop</label>
-                <select id="art-theme" name="artTheme">
-                  <option value="crimson-nebula">Crimson Odyssey (Sci-Fi)</option>
-                  <option value="emerald-horizon">Emerald Frontier (Tactical)</option>
-                  <option value="cyber-citadel">Neon Citadel (Cyberpunk)</option>
-                  <option value="golden-myth">Sunken Mythos (Fantasy)</option>
-                  <option value="pastel-valley">Starlit Valley (Cozy Indie)</option>
+                <label for="preset-select">Sample Cover Preset</label>
+                <select id="preset-select" name="preset">
+                  <option value="switch2-chrono">Switch 2 — Astral Riders</option>
+                  <option value="xbox-vanguard">Xbox Series X — Aegis Vanguard</option>
+                  <option value="steam-clockwork">Steam PC — Neon Sovereign</option>
                 </select>
               </div>
             </div>
+          </details>
+        </section>
 
-            <!-- Upload Key Art & Title Logo -->
-            <div class="upload-grid">
-              <div class="upload-slot" data-slot="frontArt">
-                <input type="file" id="file-frontArt" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
-                <label for="file-frontArt" class="upload-drop">
-                  <span class="upload-title">Front Key Art</span>
-                  <span class="upload-status" id="status-frontArt">Procedural Scene (Drop Image)</span>
-                </label>
-                <button type="button" class="upload-clear" data-clear="frontArt" hidden aria-label="Clear Front Key Art"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+        <!-- ==================== STEP 2: FIND GAME ==================== -->
+        <section id="step-panel-game" class="step-panel" data-step-panel="game" aria-labelledby="step2-heading" hidden>
+          <header class="step-intro">
+            <h2 id="step2-heading">Find Your Game</h2>
+            <p>Search SteamGridDB to automatically populate title, publisher, ESRB rating, back copy, specs, and cover art.</p>
+          </header>
+
+          <!-- Collapsible API Key Bar -->
+          <details id="sgdb-key-details" class="sgdb-key-details sgdb-key-inline">
+            <summary class="sgdb-key-summary">
+              <span id="sgdb-key-badge" class="sgdb-key-badge is-missing">API Key Required</span>
+              <span class="sgdb-key-hint">SteamGridDB Key</span>
+            </summary>
+            <div class="sgdb-key-body">
+              <div class="field">
+                <label for="sgdb-api-key">SteamGridDB API v2 Key</label>
+                <div class="key-input-wrap">
+                  <input type="password" id="sgdb-api-key" placeholder="Paste SteamGridDB Bearer API key..." autocomplete="off">
+                  <button type="button" id="btn-toggle-sgdb-key" class="btn btn-ghost btn-xs" aria-pressed="false">Show</button>
+                </div>
+              </div>
+              <div class="ai-key-actions">
+                <button type="button" id="btn-save-sgdb-key" class="btn btn-secondary btn-xs">Save Key</button>
+                <a href="https://www.steamgriddb.com/profile/preferences/api" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-xs">
+                  <span>Get Free API Key</span>
+                  <svg class="btn-svg-xs" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9"/></svg>
+                </a>
+              </div>
+              <p class="sgdb-proxy-note" id="sgdb-proxy-note">
+                Run <code>npm start</code> so requests proxy cleanly without CORS limits.
+              </p>
+            </div>
+          </details>
+
+          <!-- Inline Game Search -->
+          <div class="sgdb-inline-search" role="search">
+            <label for="sgdb-search-input" class="visually-hidden">Search game title on SteamGridDB</label>
+            <input
+              type="search"
+              id="sgdb-search-input"
+              placeholder="Search title (e.g. Hades II, Zelda, Elden Ring)..."
+              enterkeyhint="search"
+              autocomplete="off"
+            >
+            <button type="button" id="btn-sgdb-search" class="btn btn-sgdb">Search</button>
+          </div>
+
+          <div id="sgdb-status-msg" class="sgdb-status-msg" role="status" aria-live="polite"></div>
+
+          <!-- Matching Games List -->
+          <div id="sgdb-games-list" class="sgdb-games-list" role="listbox" aria-label="Matching SteamGridDB games"></div>
+
+          <!-- Auto-Populated Game Summary -->
+          <div id="game-autofill-summary" class="autofill-summary" hidden>
+            <div class="autofill-summary-head">
+              <strong id="autofill-game-name">Game Loaded</strong>
+              <span id="autofill-source-badge" class="autofill-badge">Auto-Filled</span>
+            </div>
+            <dl class="autofill-grid">
+              <div>
+                <dt>Publisher</dt>
+                <dd id="autofill-publisher">—</dd>
+              </div>
+              <div>
+                <dt>ESRB</dt>
+                <dd id="autofill-esrb">—</dd>
+              </div>
+              <div>
+                <dt>Artwork</dt>
+                <dd id="autofill-art-counts">—</dd>
+              </div>
+            </dl>
+            <p class="autofill-note">Title, publisher, legal text, back copy, specs, and top artwork have been defaulted on your cover.</p>
+          </div>
+
+          <div class="step-nav-footer step-nav-split">
+            <button type="button" id="btn-back-platform" class="btn btn-ghost">Back</button>
+            <button type="button" id="btn-next-artwork" class="btn btn-primary">
+              <span>Next: Pick Artwork</span>
+              <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== STEP 3: PICK ARTWORK ==================== -->
+        <section id="step-panel-artwork" class="step-panel" data-step-panel="artwork" aria-labelledby="step3-heading" hidden>
+          <header class="step-intro step-intro-row">
+            <div>
+              <h2 id="step3-heading">Pick Artwork</h2>
+              <p id="artwork-subtitle">Click any artwork below to swap it live on your cover.</p>
+            </div>
+            <button type="button" id="btn-expand-gallery" class="btn btn-ghost btn-xs" hidden>Expand</button>
+          </header>
+
+          <!-- Assigned Slot Status -->
+          <div class="sgdb-slot-pills" id="sgdb-slot-pills"></div>
+
+          <!-- Artwork Category Tabs -->
+          <div class="sgdb-tabs" role="tablist" aria-label="Artwork Categories">
+            <button type="button" role="tab" aria-selected="true" class="sgdb-tab is-active" data-sgdb-tab="frontCovers">
+              Front <span class="tab-count" id="cnt-frontCovers">0</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="sgdb-tab" data-sgdb-tab="backHeroes">
+              Back <span class="tab-count" id="cnt-backHeroes">0</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="sgdb-tab" data-sgdb-tab="logos">
+              Logo <span class="tab-count" id="cnt-logos">0</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="sgdb-tab" data-sgdb-tab="screenshots">
+              Shots <span class="tab-count" id="cnt-screenshots">0</span>
+            </button>
+          </div>
+
+          <!-- Inline Artwork Gallery -->
+          <div id="sgdb-gallery" class="sgdb-gallery sgdb-gallery-inline" aria-live="polite">
+            <div class="sgdb-empty">
+              Search and select a game in Step 2 to browse Front Covers, Back Heroes, Logos, and Screenshots — or upload your own files below.
+            </div>
+          </div>
+
+          <!-- Framing & Local File Uploads -->
+          <details class="inspector-section">
+            <summary>Framing, Title Overlay &amp; Local Uploads</summary>
+            <div class="section-body">
+              <label class="check-item" for="chk-show-title">
+                <input type="checkbox" id="chk-show-title" name="showFrontTitle" checked>
+                <span>Render Front Title Text (uncheck if baked into Key Art)</span>
+              </label>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="title-position">Title Placement</label>
+                  <select id="title-position" name="titlePosition">
+                    <option value="bottom">Lower Third</option>
+                    <option value="center">Center</option>
+                    <option value="top">Upper Third</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="title-scale">Title Scale (<span id="val-title-scale">100%</span>)</label>
+                  <input type="range" id="title-scale" name="titleScale" min="0.6" max="1.4" step="0.05" value="1">
+                </div>
+              </div>
+
+              <div class="slider-cluster">
+                <div class="field">
+                  <label for="art-zoom">Front Zoom (<span id="val-art-zoom">100%</span>)</label>
+                  <input type="range" id="art-zoom" min="1" max="2.2" step="0.02" value="1">
+                </div>
+                <div class="field">
+                  <label for="art-dim">Front Vignette (<span id="val-art-dim">22%</span>)</label>
+                  <input type="range" id="art-dim" min="0" max="0.7" step="0.02" value="0.22">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="back-art-dim">Back Art Readability Scrim (<span id="val-back-dim">72%</span>)</label>
+                <input type="range" id="back-art-dim" min="0" max="0.92" step="0.02" value="0.72">
+              </div>
+
+              <div class="upload-grid">
+                <div class="upload-slot" data-slot="frontArt">
+                  <input type="file" id="file-frontArt" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+                  <label for="file-frontArt" class="upload-drop">
+                    <span class="upload-title">Front Key Art</span>
+                    <span class="upload-status" id="status-frontArt">Procedural Scene (Drop Image)</span>
+                  </label>
+                  <button type="button" class="upload-clear" data-clear="frontArt" hidden aria-label="Clear Front Key Art"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+                </div>
+
+                <div class="upload-slot" data-slot="backArt">
+                  <input type="file" id="file-backArt" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+                  <label for="file-backArt" class="upload-drop">
+                    <span class="upload-title">Back Key Art</span>
+                    <span class="upload-status" id="status-backArt">Dark Theme Gradient (Drop Art)</span>
+                  </label>
+                  <button type="button" class="upload-clear" data-clear="backArt" hidden aria-label="Clear Back Key Art"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+                </div>
               </div>
 
               <div class="upload-slot" data-slot="titleLogo">
@@ -201,639 +308,696 @@
                 </label>
                 <button type="button" class="upload-clear" data-clear="titleLogo" hidden aria-label="Clear Title Logo"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
               </div>
-            </div>
 
-            <div class="field-row">
-              <div class="field">
-                <label for="title-position">Title Placement</label>
-                <select id="title-position" name="titlePosition">
-                  <option value="bottom">Lower Third</option>
-                  <option value="center">Center</option>
-                  <option value="top">Upper Third</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="title-scale">Title Scale (<span id="val-title-scale">100%</span>)</label>
-                <input type="range" id="title-scale" name="titleScale" min="0.6" max="1.4" step="0.05" value="1">
-              </div>
-            </div>
-
-            <label class="check-item" for="chk-show-title">
-              <input type="checkbox" id="chk-show-title" name="showFrontTitle" checked>
-              <span>Render Front Title Text (uncheck if baked into Key Art)</span>
-            </label>
-
-            <div class="slider-cluster">
-              <div class="field">
-                <label for="art-zoom">Key Art Zoom (<span id="val-art-zoom">100%</span>)</label>
-                <input type="range" id="art-zoom" min="1" max="2.2" step="0.02" value="1">
-              </div>
-              <div class="field">
-                <label for="art-dim">Bottom Vignette (<span id="val-art-dim">22%</span>)</label>
-                <input type="range" id="art-dim" min="0" max="0.7" step="0.02" value="0.22">
+              <div class="upload-grid upload-grid-3">
+                <div class="upload-slot" data-slot="screen1" data-vis-target="shot1">
+                  <input type="file" id="file-screen1" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+                  <label for="file-screen1" class="upload-drop">
+                    <span class="upload-title">Shot 1</span>
+                    <span class="upload-status" id="status-screen1">Auto Scene</span>
+                  </label>
+                  <button type="button" class="upload-clear" data-clear="screen1" hidden aria-label="Clear Screenshot 1"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+                </div>
+                <div class="upload-slot" data-slot="screen2" data-vis-target="shot2">
+                  <input type="file" id="file-screen2" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+                  <label for="file-screen2" class="upload-drop">
+                    <span class="upload-title">Shot 2</span>
+                    <span class="upload-status" id="status-screen2">Auto Scene</span>
+                  </label>
+                  <button type="button" class="upload-clear" data-clear="screen2" hidden aria-label="Clear Screenshot 2"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+                </div>
+                <div class="upload-slot" data-slot="screen3" data-vis-target="shot3">
+                  <input type="file" id="file-screen3" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+                  <label for="file-screen3" class="upload-drop">
+                    <span class="upload-title">Shot 3</span>
+                    <span class="upload-status" id="status-screen3">Auto Scene</span>
+                  </label>
+                  <button type="button" class="upload-clear" data-clear="screen3" hidden aria-label="Clear Screenshot 3"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+                </div>
               </div>
             </div>
+          </details>
+
+          <div class="step-nav-footer step-nav-split">
+            <button type="button" id="btn-back-game" class="btn btn-ghost">Back</button>
+            <button type="button" id="btn-next-details" class="btn btn-primary">
+              <span>Next: Details &amp; Print</span>
+              <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5"/></svg>
+            </button>
           </div>
-        </details>
+        </section>
 
-        <!-- Section 3: Spine & ESRB Rating -->
-        <details class="inspector-section">
-          <summary>Spine &amp; ESRB Rating</summary>
-          <div class="section-body">
-            <div class="field-row">
+        <!-- ==================== STEP 4: DETAILS & PRINT ==================== -->
+        <section id="step-panel-details" class="step-panel" data-step-panel="details" aria-labelledby="step4-heading" hidden>
+          <header class="step-intro">
+            <h2 id="step4-heading">Details &amp; Printable PDF</h2>
+            <p>Fine-tune any auto-populated copy, gift pass details, or paper settings before downloading.</p>
+          </header>
+
+          <!-- Details 1: Title, Publisher & Badges -->
+          <details class="inspector-section" open>
+            <summary>Title, Publisher &amp; Front Badges</summary>
+            <div class="section-body">
               <div class="field">
-                <label for="spine-style">Spine Color Style</label>
-                <select id="spine-style" name="spineStyle"></select>
-              </div>
-              <div class="field">
-                <label for="spine-orientation">Spine Text Direction</label>
-                <select id="spine-orientation" name="spineOrientation">
-                  <option value="top-down">Top-to-Bottom (NA Standard)</option>
-                  <option value="bottom-up">Bottom-to-Top (EU / Alt)</option>
-                </select>
-              </div>
-            </div>
-
-            <fieldset class="esrb-fieldset">
-              <legend>ESRB Rating Badge (Front &amp; Back)</legend>
-              <div class="esrb-pills">
-                <div>
-                  <input type="radio" id="esrb-E" name="esrb" value="E" class="visually-hidden">
-                  <label for="esrb-E" class="esrb-pill">E</label>
-                </div>
-                <div>
-                  <input type="radio" id="esrb-E10" name="esrb" value="E10+" class="visually-hidden">
-                  <label for="esrb-E10" class="esrb-pill">E10+</label>
-                </div>
-                <div>
-                  <input type="radio" id="esrb-T" name="esrb" value="T" class="visually-hidden" checked>
-                  <label for="esrb-T" class="esrb-pill">T</label>
-                </div>
-                <div>
-                  <input type="radio" id="esrb-M" name="esrb" value="M" class="visually-hidden">
-                  <label for="esrb-M" class="esrb-pill">M</label>
-                </div>
-                <div>
-                  <input type="radio" id="esrb-RP" name="esrb" value="RP" class="visually-hidden">
-                  <label for="esrb-RP" class="esrb-pill">RP</label>
-                </div>
-              </div>
-            </fieldset>
-
-            <div class="field">
-              <label for="esrb-descriptors">Back ESRB Content Descriptors</label>
-              <input type="text" id="esrb-descriptors" name="esrbDescriptors" maxlength="120">
-            </div>
-
-            <div class="field">
-              <label for="esrb-interact">Interactive Elements Footer</label>
-              <input type="text" id="esrb-interact" name="esrbInteract" maxlength="60">
-            </div>
-          </div>
-        </details>
-
-        <!-- Section 4: Back Cover Story & Screenshots -->
-        <details class="inspector-section">
-          <summary>Back Cover Art, Copy &amp; Screenshots</summary>
-          <div class="section-body">
-            <div class="vis-quick-bar">
-              <span class="vis-quick-label">Back Overlays:</span>
-              <div class="vis-quick-actions">
-                <button type="button" id="btn-back-show-all" class="btn btn-ghost btn-xs">Show All</button>
-                <button type="button" id="btn-back-hide-all" class="btn btn-ghost btn-xs">Hide All Overlays</button>
-              </div>
-            </div>
-
-            <div class="vis-row-inline">
-              <label class="vis-toggle" for="vis-topAccentBar">
-                <input type="checkbox" id="vis-topAccentBar" data-vis-key="topAccentBar" checked>
-                <span>Show Top Platform Accent Bar</span>
-              </label>
-              <label class="vis-toggle" for="vis-backArt">
-                <input type="checkbox" id="vis-backArt" data-vis-key="backArt" checked>
-                <span>Show Back Key Art</span>
-              </label>
-            </div>
-
-            <div class="upload-grid" data-vis-target="backArt">
-              <div class="upload-slot" data-slot="backArt">
-                <input type="file" id="file-backArt" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
-                <label for="file-backArt" class="upload-drop">
-                  <span class="upload-title">Back Key Art (Full Backdrop)</span>
-                  <span class="upload-status" id="status-backArt">Dark Theme Gradient (Drop Art)</span>
-                </label>
-                <button type="button" class="upload-clear" data-clear="backArt" hidden aria-label="Clear Back Key Art"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
-              </div>
-              <div class="field">
-                <label for="back-art-dim">Back Art Readability Scrim (<span id="val-back-dim">72%</span>)</label>
-                <input type="range" id="back-art-dim" min="0" max="0.92" step="0.02" value="0.72">
-                <button type="button" id="btn-open-sgdb-back" class="btn btn-ghost btn-xs">
-                  Pick Back Art on SteamGridDB
-                </button>
-              </div>
-            </div>
-
-            <!-- AI Box Copywriter Card -->
-            <div class="ai-copy-card">
-              <div class="ai-copy-header">
-                <div>
-                  <strong class="ai-copy-title">
-                    <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2 9.4 6 13.2 7.4 9.4 8.8 8 12.6 6.6 8.8 2.8 7.4 6.6 6Z"/></svg>
-                    <span>AI Box Copywriter</span>
-                  </strong>
-                  <p class="ai-copy-sub">Auto-write splash headline, back summary &amp; 3 feature highlights from your game title.</p>
-                </div>
-                <span id="ai-key-badge" class="sgdb-key-badge is-missing">API Key Needed</span>
+                <label for="game-title">Game Title</label>
+                <input type="text" id="game-title" name="title" maxlength="60" required>
               </div>
 
-              <div class="ai-copy-controls">
+              <div class="field-row">
                 <div class="field">
-                  <label for="ai-tone">Copy Style</label>
-                  <select id="ai-tone" name="aiTone">
-                    <option value="retail">Retail Official (Default)</option>
-                    <option value="epic">Epic &amp; Cinematic</option>
-                    <option value="playful">Fun &amp; Playful</option>
-                    <option value="gift">Personal Gift Edition</option>
+                  <label for="game-subtitle">Subtitle</label>
+                  <input type="text" id="game-subtitle" name="subtitle" maxlength="50">
+                </div>
+                <div class="field">
+                  <label for="publisher">Publisher</label>
+                  <input type="text" id="publisher" name="publisher" maxlength="36">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="edition-badge">Edition Pill</label>
+                  <input type="text" id="edition-badge" name="editionBadge" maxlength="36">
+                </div>
+                <div class="field">
+                  <label for="front-callout">Top Header Badge</label>
+                  <input type="text" id="front-callout" name="frontCallout" maxlength="32">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="accent-color">Accent Color</label>
+                  <input type="color" id="accent-color" name="accentColor" value="#FFD166">
+                </div>
+                <div class="field">
+                  <label for="art-theme">Procedural Backdrop</label>
+                  <select id="art-theme" name="artTheme">
+                    <option value="crimson-nebula">Crimson Odyssey (Sci-Fi)</option>
+                    <option value="emerald-horizon">Emerald Frontier (Tactical)</option>
+                    <option value="cyber-citadel">Neon Citadel (Cyberpunk)</option>
+                    <option value="golden-myth">Sunken Mythos (Fantasy)</option>
+                    <option value="pastel-valley">Starlit Valley (Cozy Indie)</option>
                   </select>
                 </div>
-                <div class="ai-btn-group">
-                  <button type="button" id="btn-ai-generate" class="btn btn-ai">
-                    Generate Copy
-                  </button>
-                  <button type="button" id="btn-ai-undo" class="btn btn-ghost btn-sm" hidden>
-                    Undo
-                  </button>
+              </div>
+            </div>
+          </details>
+
+          <!-- Details 2: Back Cover Copy & Overlays -->
+          <details class="inspector-section">
+            <summary>Back Cover Copy &amp; Overlays</summary>
+            <div class="section-body">
+              <div class="vis-quick-bar">
+                <span class="vis-quick-label">Back Overlays:</span>
+                <div class="vis-quick-actions">
+                  <button type="button" id="btn-back-show-all" class="btn btn-ghost btn-xs">Show All</button>
+                  <button type="button" id="btn-back-hide-all" class="btn btn-ghost btn-xs">Hide All Overlays</button>
                 </div>
               </div>
 
-              <label class="check-item" for="ai-include-captions">
-                <input type="checkbox" id="ai-include-captions" checked>
-                <span>Also generate 3 screenshot captions</span>
-              </label>
+              <div class="vis-row-inline">
+                <label class="vis-toggle" for="vis-topAccentBar">
+                  <input type="checkbox" id="vis-topAccentBar" data-vis-key="topAccentBar" checked>
+                  <span>Top Accent Bar</span>
+                </label>
+                <label class="vis-toggle" for="vis-backArt">
+                  <input type="checkbox" id="vis-backArt" data-vis-key="backArt" checked>
+                  <span>Back Key Art</span>
+                </label>
+              </div>
 
-              <div id="ai-status-msg" class="ai-status-msg" role="status" aria-live="polite" hidden></div>
+              <!-- AI Box Copywriter Card -->
+              <div class="ai-copy-card">
+                <div class="ai-copy-header">
+                  <div>
+                    <strong class="ai-copy-title">
+                      <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2 9.4 6 13.2 7.4 9.4 8.8 8 12.6 6.6 8.8 2.8 7.4 6.6 6Z"/></svg>
+                      <span>AI Box Copywriter</span>
+                    </strong>
+                    <p class="ai-copy-sub">Polish headline, blurb &amp; 3 feature highlights for retail print.</p>
+                  </div>
+                  <span id="ai-key-badge" class="sgdb-key-badge is-missing">API Key Needed</span>
+                </div>
 
-              <details id="ai-key-details" class="ai-key-details">
-                <summary>AI API Key Settings (Gemini / OpenAI)</summary>
-                <div class="ai-key-body">
-                  <div class="field-row">
-                    <div class="field">
-                      <label for="ai-provider">Provider</label>
-                      <select id="ai-provider">
-                        <option value="auto">Auto-Detect</option>
-                        <option value="gemini">Google Gemini</option>
-                        <option value="openai">OpenAI</option>
-                      </select>
-                    </div>
-                    <div class="field">
-                      <label for="ai-api-key">API Key</label>
-                      <div class="key-input-wrap">
-                        <input type="password" id="ai-api-key" placeholder="GEMINI_API_KEY or sk-..." autocomplete="off">
-                        <button type="button" id="btn-toggle-ai-key" class="btn btn-ghost btn-xs" aria-pressed="false">Show</button>
+                <div class="ai-copy-controls">
+                  <div class="field">
+                    <label for="ai-tone">Copy Style</label>
+                    <select id="ai-tone" name="aiTone">
+                      <option value="retail">Retail Official (Default)</option>
+                      <option value="epic">Epic &amp; Cinematic</option>
+                      <option value="playful">Fun &amp; Playful</option>
+                      <option value="gift">Personal Gift Edition</option>
+                    </select>
+                  </div>
+                  <div class="ai-btn-group">
+                    <button type="button" id="btn-ai-generate" class="btn btn-ai">Generate</button>
+                    <button type="button" id="btn-ai-undo" class="btn btn-ghost btn-sm" hidden>Undo</button>
+                  </div>
+                </div>
+
+                <label class="check-item" for="ai-include-captions">
+                  <input type="checkbox" id="ai-include-captions" checked>
+                  <span>Also generate 3 screenshot captions</span>
+                </label>
+
+                <div id="ai-status-msg" class="ai-status-msg" role="status" aria-live="polite" hidden></div>
+
+                <details id="ai-key-details" class="ai-key-details">
+                  <summary>AI API Key Settings (Gemini / OpenAI)</summary>
+                  <div class="ai-key-body">
+                    <div class="field-row">
+                      <div class="field">
+                        <label for="ai-provider">Provider</label>
+                        <select id="ai-provider">
+                          <option value="auto">Auto-Detect</option>
+                          <option value="gemini">Google Gemini</option>
+                          <option value="openai">OpenAI</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="ai-api-key">API Key</label>
+                        <div class="key-input-wrap">
+                          <input type="password" id="ai-api-key" placeholder="GEMINI_API_KEY or sk-..." autocomplete="off">
+                          <button type="button" id="btn-toggle-ai-key" class="btn btn-ghost btn-xs" aria-pressed="false">Show</button>
+                        </div>
                       </div>
                     </div>
+                    <div class="ai-key-actions">
+                      <button type="button" id="btn-save-ai-key" class="btn btn-secondary btn-xs">Save Key</button>
+                      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-xs">
+                        <span>Get Free Gemini Key</span>
+                        <svg class="btn-svg-xs" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9"/></svg>
+                      </a>
+                    </div>
                   </div>
-                  <div class="ai-key-actions">
-                    <button type="button" id="btn-save-ai-key" class="btn btn-secondary btn-xs">Save Key</button>
-                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-xs">
-                      <span>Get Free Gemini Key</span>
-                      <svg class="btn-svg-xs" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9"/></svg>
-                    </a>
+                </details>
+              </div>
+
+              <div class="toggleable-group">
+                <div class="field-header-row">
+                  <label for="back-headline">Back Headline Hook</label>
+                  <label class="vis-chip" for="vis-headline">
+                    <input type="checkbox" id="vis-headline" data-vis-key="headline" checked>
+                    <span>Show</span>
+                  </label>
+                </div>
+                <div data-vis-target="headline">
+                  <input type="text" id="back-headline" name="backHeadline" maxlength="70">
+                </div>
+              </div>
+
+              <div class="toggleable-group">
+                <div class="field-header-row">
+                  <label for="back-blurb">Back Description Blurb</label>
+                  <label class="vis-chip" for="vis-blurb">
+                    <input type="checkbox" id="vis-blurb" data-vis-key="blurb" checked>
+                    <span>Show</span>
+                  </label>
+                </div>
+                <div data-vis-target="blurb">
+                  <textarea id="back-blurb" name="backBlurb" rows="3" maxlength="380"></textarea>
+                </div>
+              </div>
+
+              <div class="toggleable-card">
+                <div class="field-header-row">
+                  <span class="group-title">Feature Highlights</span>
+                  <label class="vis-chip" for="vis-features">
+                    <input type="checkbox" id="vis-features" data-vis-key="features" checked>
+                    <span>Show Section</span>
+                  </label>
+                </div>
+                <div class="toggleable-card-body" data-vis-target="features">
+                  <div class="field">
+                    <div class="field-header-row">
+                      <label for="feat-1">Feature Highlight 1</label>
+                      <label class="vis-chip" for="vis-feat1">
+                        <input type="checkbox" id="vis-feat1" data-vis-key="feat1" checked>
+                        <span>Show</span>
+                      </label>
+                    </div>
+                    <div data-vis-target="feat1">
+                      <input type="text" id="feat-1" maxlength="85">
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="field-header-row">
+                      <label for="feat-2">Feature Highlight 2</label>
+                      <label class="vis-chip" for="vis-feat2">
+                        <input type="checkbox" id="vis-feat2" data-vis-key="feat2" checked>
+                        <span>Show</span>
+                      </label>
+                    </div>
+                    <div data-vis-target="feat2">
+                      <input type="text" id="feat-2" maxlength="85">
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="field-header-row">
+                      <label for="feat-3">Feature Highlight 3</label>
+                      <label class="vis-chip" for="vis-feat3">
+                        <input type="checkbox" id="vis-feat3" data-vis-key="feat3" checked>
+                        <span>Show</span>
+                      </label>
+                    </div>
+                    <div data-vis-target="feat3">
+                      <input type="text" id="feat-3" maxlength="85">
+                    </div>
                   </div>
                 </div>
-              </details>
-            </div>
+              </div>
 
-            <div class="toggleable-group">
-              <div class="field-header-row">
-                <label for="back-headline">Back Headline Hook</label>
-                <label class="vis-chip" for="vis-headline">
-                  <input type="checkbox" id="vis-headline" data-vis-key="headline" checked>
-                  <span>Show</span>
-                </label>
-              </div>
-              <div data-vis-target="headline">
-                <input type="text" id="back-headline" name="backHeadline" maxlength="70">
+              <div class="toggleable-card">
+                <div class="field-header-row">
+                  <span class="group-title">Gameplay Screenshots</span>
+                  <label class="vis-chip" for="vis-screenshots">
+                    <input type="checkbox" id="vis-screenshots" data-vis-key="screenshots" checked>
+                    <span>Show Gallery</span>
+                  </label>
+                </div>
+                <div class="toggleable-card-body" data-vis-target="screenshots">
+                  <div class="vis-row-inline">
+                    <label class="vis-chip" for="vis-shot1">
+                      <input type="checkbox" id="vis-shot1" data-vis-key="shot1" checked>
+                      <span>Shot 1</span>
+                    </label>
+                    <label class="vis-chip" for="vis-shot2">
+                      <input type="checkbox" id="vis-shot2" data-vis-key="shot2" checked>
+                      <span>Shot 2</span>
+                    </label>
+                    <label class="vis-chip" for="vis-shot3">
+                      <input type="checkbox" id="vis-shot3" data-vis-key="shot3" checked>
+                      <span>Shot 3</span>
+                    </label>
+                    <label class="vis-chip" for="vis-screenshotCaptions">
+                      <input type="checkbox" id="vis-screenshotCaptions" data-vis-key="screenshotCaptions" checked>
+                      <span>Captions</span>
+                    </label>
+                  </div>
+
+                  <div class="field-row field-row-3" data-vis-target="screenshotCaptions">
+                    <div class="field" data-vis-target="shot1">
+                      <label for="cap-1">Caption 1</label>
+                      <input type="text" id="cap-1" maxlength="32">
+                    </div>
+                    <div class="field" data-vis-target="shot2">
+                      <label for="cap-2">Caption 2</label>
+                      <input type="text" id="cap-2" maxlength="32">
+                    </div>
+                    <div class="field" data-vis-target="shot3">
+                      <label for="cap-3">Caption 3</label>
+                      <input type="text" id="cap-3" maxlength="32">
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
+          </details>
 
-            <div class="toggleable-group">
-              <div class="field-header-row">
-                <label for="back-blurb">Back Description Blurb</label>
-                <label class="vis-chip" for="vis-blurb">
-                  <input type="checkbox" id="vis-blurb" data-vis-key="blurb" checked>
-                  <span>Show</span>
-                </label>
+          <!-- Details 3: Spine & ESRB -->
+          <details class="inspector-section">
+            <summary>Spine &amp; ESRB Rating</summary>
+            <div class="section-body">
+              <div class="field-row">
+                <div class="field">
+                  <label for="spine-style">Spine Color Style</label>
+                  <select id="spine-style" name="spineStyle"></select>
+                </div>
+                <div class="field">
+                  <label for="spine-orientation">Spine Text Direction</label>
+                  <select id="spine-orientation" name="spineOrientation">
+                    <option value="top-down">Top-to-Bottom (NA Standard)</option>
+                    <option value="bottom-up">Bottom-to-Top (EU / Alt)</option>
+                  </select>
+                </div>
               </div>
-              <div data-vis-target="blurb">
-                <textarea id="back-blurb" name="backBlurb" rows="3" maxlength="380"></textarea>
+
+              <fieldset class="esrb-fieldset">
+                <legend>ESRB Rating Badge (Front &amp; Back)</legend>
+                <div class="esrb-pills">
+                  <div>
+                    <input type="radio" id="esrb-E" name="esrb" value="E" class="visually-hidden">
+                    <label for="esrb-E" class="esrb-pill">E</label>
+                  </div>
+                  <div>
+                    <input type="radio" id="esrb-E10" name="esrb" value="E10+" class="visually-hidden">
+                    <label for="esrb-E10" class="esrb-pill">E10+</label>
+                  </div>
+                  <div>
+                    <input type="radio" id="esrb-T" name="esrb" value="T" class="visually-hidden" checked>
+                    <label for="esrb-T" class="esrb-pill">T</label>
+                  </div>
+                  <div>
+                    <input type="radio" id="esrb-M" name="esrb" value="M" class="visually-hidden">
+                    <label for="esrb-M" class="esrb-pill">M</label>
+                  </div>
+                  <div>
+                    <input type="radio" id="esrb-RP" name="esrb" value="RP" class="visually-hidden">
+                    <label for="esrb-RP" class="esrb-pill">RP</label>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="field">
+                <label for="esrb-descriptors">Back ESRB Content Descriptors</label>
+                <input type="text" id="esrb-descriptors" name="esrbDescriptors" maxlength="120">
+              </div>
+
+              <div class="field">
+                <label for="esrb-interact">Interactive Elements Footer</label>
+                <input type="text" id="esrb-interact" name="esrbInteract" maxlength="60">
               </div>
             </div>
+          </details>
 
-            <!-- Feature Bullets Group + Per-Bullet Toggles -->
-            <div class="toggleable-card">
+          <!-- Details 4: Platform Technical Specs -->
+          <details class="inspector-section">
+            <summary>Platform Technical Specs</summary>
+            <div class="section-body">
               <div class="field-header-row">
-                <span class="group-title">Feature Highlights</span>
-                <label class="vis-chip" for="vis-features">
-                  <input type="checkbox" id="vis-features" data-vis-key="features" checked>
+                <span class="group-title">Back Specs Block</span>
+                <label class="vis-chip" for="vis-specsBlock">
+                  <input type="checkbox" id="vis-specsBlock" data-vis-key="specsBlock" checked>
                   <span>Show Section</span>
                 </label>
               </div>
-              <div class="toggleable-card-body" data-vis-target="features">
-                <div class="field">
-                  <div class="field-header-row">
-                    <label for="feat-1">Feature Highlight 1</label>
-                    <label class="vis-chip" for="vis-feat1">
-                      <input type="checkbox" id="vis-feat1" data-vis-key="feat1" checked>
-                      <span>Show</span>
-                    </label>
-                  </div>
-                  <div data-vis-target="feat1">
-                    <input type="text" id="feat-1" maxlength="85">
-                  </div>
-                </div>
-                <div class="field">
-                  <div class="field-header-row">
-                    <label for="feat-2">Feature Highlight 2</label>
-                    <label class="vis-chip" for="vis-feat2">
-                      <input type="checkbox" id="vis-feat2" data-vis-key="feat2" checked>
-                      <span>Show</span>
-                    </label>
-                  </div>
-                  <div data-vis-target="feat2">
-                    <input type="text" id="feat-2" maxlength="85">
-                  </div>
-                </div>
-                <div class="field">
-                  <div class="field-header-row">
-                    <label for="feat-3">Feature Highlight 3</label>
-                    <label class="vis-chip" for="vis-feat3">
-                      <input type="checkbox" id="vis-feat3" data-vis-key="feat3" checked>
-                      <span>Show</span>
-                    </label>
-                  </div>
-                  <div data-vis-target="feat3">
-                    <input type="text" id="feat-3" maxlength="85">
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            <!-- Screenshots Gallery + Per-Shot & Captions Toggles -->
-            <div class="toggleable-card">
-              <div class="field-header-row">
-                <span class="group-title">Gameplay Screenshots</span>
-                <label class="vis-chip" for="vis-screenshots">
-                  <input type="checkbox" id="vis-screenshots" data-vis-key="screenshots" checked>
-                  <span>Show Gallery</span>
-                </label>
-              </div>
-
-              <div class="toggleable-card-body" data-vis-target="screenshots">
-                <div class="vis-row-inline">
-                  <label class="vis-chip" for="vis-shot1">
-                    <input type="checkbox" id="vis-shot1" data-vis-key="shot1" checked>
-                    <span>Shot 1</span>
-                  </label>
-                  <label class="vis-chip" for="vis-shot2">
-                    <input type="checkbox" id="vis-shot2" data-vis-key="shot2" checked>
-                    <span>Shot 2</span>
-                  </label>
-                  <label class="vis-chip" for="vis-shot3">
-                    <input type="checkbox" id="vis-shot3" data-vis-key="shot3" checked>
-                    <span>Shot 3</span>
-                  </label>
-                  <label class="vis-chip" for="vis-screenshotCaptions">
-                    <input type="checkbox" id="vis-screenshotCaptions" data-vis-key="screenshotCaptions" checked>
-                    <span>Captions</span>
-                  </label>
-                </div>
-
-                <div class="upload-grid upload-grid-3">
-                  <div class="upload-slot" data-slot="screen1" data-vis-target="shot1">
-                    <input type="file" id="file-screen1" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
-                    <label for="file-screen1" class="upload-drop">
-                      <span class="upload-title">Shot 1</span>
-                      <span class="upload-status" id="status-screen1">Auto Scene</span>
-                    </label>
-                    <button type="button" class="upload-clear" data-clear="screen1" hidden aria-label="Clear Screenshot 1"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
-                  </div>
-                  <div class="upload-slot" data-slot="screen2" data-vis-target="shot2">
-                    <input type="file" id="file-screen2" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
-                    <label for="file-screen2" class="upload-drop">
-                      <span class="upload-title">Shot 2</span>
-                      <span class="upload-status" id="status-screen2">Auto Scene</span>
-                    </label>
-                    <button type="button" class="upload-clear" data-clear="screen2" hidden aria-label="Clear Screenshot 2"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
-                  </div>
-                  <div class="upload-slot" data-slot="screen3" data-vis-target="shot3">
-                    <input type="file" id="file-screen3" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
-                    <label for="file-screen3" class="upload-drop">
-                      <span class="upload-title">Shot 3</span>
-                      <span class="upload-status" id="status-screen3">Auto Scene</span>
-                    </label>
-                    <button type="button" class="upload-clear" data-clear="screen3" hidden aria-label="Clear Screenshot 3"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
-                  </div>
-                </div>
-
-                <div class="field-row field-row-3" data-vis-target="screenshotCaptions">
-                  <div class="field" data-vis-target="shot1">
-                    <label for="cap-1">Caption 1</label>
-                    <input type="text" id="cap-1" maxlength="32">
-                  </div>
-                  <div class="field" data-vis-target="shot2">
-                    <label for="cap-2">Caption 2</label>
-                    <input type="text" id="cap-2" maxlength="32">
-                  </div>
-                  <div class="field" data-vis-target="shot3">
-                    <label for="cap-3">Caption 3</label>
-                    <input type="text" id="cap-3" maxlength="32">
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </details>
-
-        <!-- Section 5: Platform-Specific Back Specs -->
-        <details class="inspector-section">
-          <summary>Platform Technical Specs</summary>
-          <div class="section-body">
-            <div class="field-header-row">
-              <span class="group-title">Back Specs Block</span>
-              <label class="vis-chip" for="vis-specsBlock">
-                <input type="checkbox" id="vis-specsBlock" data-vis-key="specsBlock" checked>
-                <span>Show Section</span>
-              </label>
-            </div>
-
-            <div data-vis-target="specsBlock" class="specs-master-wrap">
-              <!-- Switch 2 Controls -->
-              <div id="spec-pane-switch2" class="platform-spec-pane">
-                <div class="toggleable-card">
-                  <div class="field-header-row">
-                    <span class="group-title">Play Modes Grid</span>
-                    <label class="vis-chip" for="vis-switchPlayModes">
-                      <input type="checkbox" id="vis-switchPlayModes" data-vis-key="switchPlayModes" checked>
-                      <span>Show</span>
-                    </label>
-                  </div>
-                  <div class="field-row field-row-3" data-vis-target="switchPlayModes">
-                    <div class="field">
-                      <label for="sw-tv">TV Players</label>
-                      <input type="text" id="sw-tv" maxlength="10">
-                    </div>
-                    <div class="field">
-                      <label for="sw-tabletop">Tabletop</label>
-                      <input type="text" id="sw-tabletop" maxlength="10">
-                    </div>
-                    <div class="field">
-                      <label for="sw-handheld">Handheld</label>
-                      <input type="text" id="sw-handheld" maxlength="10">
-                    </div>
-                  </div>
-                </div>
-
-                <div class="toggleable-group">
-                  <div class="field-header-row">
-                    <label for="sw-specs">Compatibility &amp; Storage Strip</label>
-                    <label class="vis-chip" for="vis-switchSpecsStrip">
-                      <input type="checkbox" id="vis-switchSpecsStrip" data-vis-key="switchSpecsStrip" checked>
-                      <span>Show</span>
-                    </label>
-                  </div>
-                  <div data-vis-target="switchSpecsStrip">
-                    <input type="text" id="sw-specs" maxlength="95">
-                  </div>
-                </div>
-              </div>
-
-              <!-- Xbox Controls -->
-              <div id="spec-pane-xbox" class="platform-spec-pane" hidden>
-                <div class="toggleable-group">
-                  <div class="field-header-row">
-                    <label for="xb-badges">Capability Pills (comma-separated)</label>
-                    <label class="vis-chip" for="vis-xboxBadges">
-                      <input type="checkbox" id="vis-xboxBadges" data-vis-key="xboxBadges" checked>
-                      <span>Show</span>
-                    </label>
-                  </div>
-                  <div data-vis-target="xboxBadges">
-                    <input type="text" id="xb-badges" maxlength="90">
-                  </div>
-                </div>
-
-                <div class="toggleable-card">
-                  <div class="field-header-row">
-                    <span class="group-title">Players, Network &amp; Storage Row</span>
-                    <label class="vis-chip" for="vis-xboxSpecsGrid">
-                      <input type="checkbox" id="vis-xboxSpecsGrid" data-vis-key="xboxSpecsGrid" checked>
-                      <span>Show</span>
-                    </label>
-                  </div>
-                  <div class="toggleable-card-body" data-vis-target="xboxSpecsGrid">
-                    <div class="field-row">
-                      <div class="field">
-                        <label for="xb-players">Local Players</label>
-                        <input type="text" id="xb-players" maxlength="28">
-                      </div>
-                      <div class="field">
-                        <label for="xb-online">Online / Co-op</label>
-                        <input type="text" id="xb-online" maxlength="28">
-                      </div>
-                    </div>
-                    <div class="field-row">
-                      <div class="field">
-                        <label for="xb-storage">Storage Required</label>
-                        <input type="text" id="xb-storage" maxlength="28">
-                      </div>
-                      <div class="field">
-                        <label for="xb-audio">Audio Tech</label>
-                        <input type="text" id="xb-audio" maxlength="28">
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Steam Controls -->
-              <div id="spec-pane-steam" class="platform-spec-pane" hidden>
-                <div class="toggleable-group">
-                  <div class="field-header-row">
-                    <label for="st-features">Steam Feature Chips (comma-separated)</label>
-                    <label class="vis-chip" for="vis-steamFeatures">
-                      <input type="checkbox" id="vis-steamFeatures" data-vis-key="steamFeatures" checked>
-                      <span>Show</span>
-                    </label>
-                  </div>
-                  <div data-vis-target="steamFeatures">
-                    <input type="text" id="st-features" maxlength="130">
-                  </div>
-                </div>
-
-                <div class="toggleable-card">
-                  <div class="field-header-row">
-                    <span class="group-title">System Requirements Table</span>
-                    <label class="vis-chip" for="vis-steamSysReq">
-                      <input type="checkbox" id="vis-steamSysReq" data-vis-key="steamSysReq" checked>
-                      <span>Show</span>
-                    </label>
-                  </div>
-                  <div class="toggleable-card-body" data-vis-target="steamSysReq">
-                    <div class="field-row">
-                      <div class="field">
-                        <label for="st-min-os">Min OS</label>
-                        <input type="text" id="st-min-os" maxlength="45">
-                      </div>
-                      <div class="field">
-                        <label for="st-rec-os">Rec OS</label>
-                        <input type="text" id="st-rec-os" maxlength="45">
-                      </div>
-                    </div>
-                    <div class="field-row">
-                      <div class="field">
-                        <label for="st-min-cpu">Min CPU</label>
-                        <input type="text" id="st-min-cpu" maxlength="48">
-                      </div>
-                      <div class="field">
-                        <label for="st-rec-cpu">Rec CPU</label>
-                        <input type="text" id="st-rec-cpu" maxlength="48">
-                      </div>
-                    </div>
-                    <div class="field-row">
-                      <div class="field">
-                        <label for="st-min-gpu">Min GPU</label>
-                        <input type="text" id="st-min-gpu" maxlength="48">
-                      </div>
-                      <div class="field">
-                        <label for="st-rec-gpu">Rec GPU</label>
-                        <input type="text" id="st-rec-gpu" maxlength="48">
-                      </div>
-                    </div>
-                    <div class="field-row">
-                      <div class="field">
-                        <label for="st-min-ram">Min RAM / Storage</label>
-                        <input type="text" id="st-min-ram" maxlength="40">
-                      </div>
-                      <div class="field">
-                        <label for="st-min-disk">Storage Space</label>
-                        <input type="text" id="st-min-disk" maxlength="40">
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </details>
-
-        <!-- Section 6: Digital Gift Card / Barcode & Legal -->
-        <details class="inspector-section">
-          <summary>Gift Code Pass, Barcode &amp; Legal</summary>
-          <div class="section-body">
-            <div class="field-header-row">
-              <span class="group-title">Back ESRB Descriptor Box</span>
-              <label class="vis-chip" for="vis-backEsrb">
-                <input type="checkbox" id="vis-backEsrb" data-vis-key="backEsrb" checked>
-                <span>Show on Back</span>
-              </label>
-            </div>
-
-            <div class="toggleable-card">
-              <div class="field-header-row">
-                <span class="group-title">Gift Code Pass / Barcode Box</span>
-                <label class="vis-chip" for="vis-giftBox">
-                  <input type="checkbox" id="vis-giftBox" data-vis-key="giftBox" checked>
-                  <span>Show Box</span>
-                </label>
-              </div>
-
-              <div class="toggleable-card-body" data-vis-target="giftBox">
-                <fieldset class="esrb-fieldset">
-                  <legend>Box Mode</legend>
-                  <div class="mode-pills">
-                    <div>
-                      <input type="radio" id="gift-mode-gift" name="giftMode" value="gift" class="visually-hidden" checked>
-                      <label for="gift-mode-gift" class="mode-pill">Digital Gift Code Pass</label>
-                    </div>
-                    <div>
-                      <input type="radio" id="gift-mode-barcode" name="giftMode" value="barcode" class="visually-hidden">
-                      <label for="gift-mode-barcode" class="mode-pill">UPC-A Retail Barcode</label>
-                    </div>
-                  </div>
-                </fieldset>
-
-                <div class="toggleable-group">
-                  <div class="field-header-row">
-                    <label for="gift-badge-text">Box Header Banner</label>
-                    <label class="vis-chip" for="vis-giftHeader">
-                      <input type="checkbox" id="vis-giftHeader" data-vis-key="giftHeader" checked>
-                      <span>Show</span>
-                    </label>
-                  </div>
-                  <div data-vis-target="giftHeader">
-                    <input type="text" id="gift-badge-text" name="giftBadgeText" maxlength="46">
-                  </div>
-                </div>
-
-                <div id="pane-gift-fields" class="toggleable-card-body">
-                  <div class="toggleable-group">
+              <div data-vis-target="specsBlock" class="specs-master-wrap">
+                <!-- Switch 2 Controls -->
+                <div id="spec-pane-switch2" class="platform-spec-pane">
+                  <div class="toggleable-card">
                     <div class="field-header-row">
-                      <label for="gift-code">Redemption Code</label>
-                      <label class="vis-chip" for="vis-giftCode">
-                        <input type="checkbox" id="vis-giftCode" data-vis-key="giftCode" checked>
+                      <span class="group-title">Play Modes Grid</span>
+                      <label class="vis-chip" for="vis-switchPlayModes">
+                        <input type="checkbox" id="vis-switchPlayModes" data-vis-key="switchPlayModes" checked>
                         <span>Show</span>
                       </label>
                     </div>
-                    <div data-vis-target="giftCode">
-                      <input type="text" id="gift-code" name="giftCode" maxlength="38">
+                    <div class="field-row field-row-3" data-vis-target="switchPlayModes">
+                      <div class="field">
+                        <label for="sw-tv">TV Players</label>
+                        <input type="text" id="sw-tv" maxlength="10">
+                      </div>
+                      <div class="field">
+                        <label for="sw-tabletop">Tabletop</label>
+                        <input type="text" id="sw-tabletop" maxlength="10">
+                      </div>
+                      <div class="field">
+                        <label for="sw-handheld">Handheld</label>
+                        <input type="text" id="sw-handheld" maxlength="10">
+                      </div>
                     </div>
                   </div>
 
                   <div class="toggleable-group">
                     <div class="field-header-row">
-                      <span class="group-title">Recipient &amp; Sender Lines</span>
-                      <label class="vis-chip" for="vis-giftToFrom">
-                        <input type="checkbox" id="vis-giftToFrom" data-vis-key="giftToFrom" checked>
+                      <label for="sw-specs">Compatibility &amp; Storage Strip</label>
+                      <label class="vis-chip" for="vis-switchSpecsStrip">
+                        <input type="checkbox" id="vis-switchSpecsStrip" data-vis-key="switchSpecsStrip" checked>
                         <span>Show</span>
                       </label>
                     </div>
-                    <div class="field-row" data-vis-target="giftToFrom">
-                      <div class="field">
-                        <label for="gift-to">Gift To</label>
-                        <input type="text" id="gift-to" name="giftTo" maxlength="24">
+                    <div data-vis-target="switchSpecsStrip">
+                      <input type="text" id="sw-specs" maxlength="95">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Xbox Controls -->
+                <div id="spec-pane-xbox" class="platform-spec-pane" hidden>
+                  <div class="toggleable-group">
+                    <div class="field-header-row">
+                      <label for="xb-badges">Capability Pills (comma-separated)</label>
+                      <label class="vis-chip" for="vis-xboxBadges">
+                        <input type="checkbox" id="vis-xboxBadges" data-vis-key="xboxBadges" checked>
+                        <span>Show</span>
+                      </label>
+                    </div>
+                    <div data-vis-target="xboxBadges">
+                      <input type="text" id="xb-badges" maxlength="90">
+                    </div>
+                  </div>
+
+                  <div class="toggleable-card">
+                    <div class="field-header-row">
+                      <span class="group-title">Players, Network &amp; Storage Row</span>
+                      <label class="vis-chip" for="vis-xboxSpecsGrid">
+                        <input type="checkbox" id="vis-xboxSpecsGrid" data-vis-key="xboxSpecsGrid" checked>
+                        <span>Show</span>
+                      </label>
+                    </div>
+                    <div class="toggleable-card-body" data-vis-target="xboxSpecsGrid">
+                      <div class="field-row">
+                        <div class="field">
+                          <label for="xb-players">Local Players</label>
+                          <input type="text" id="xb-players" maxlength="28">
+                        </div>
+                        <div class="field">
+                          <label for="xb-online">Online / Co-op</label>
+                          <input type="text" id="xb-online" maxlength="28">
+                        </div>
                       </div>
-                      <div class="field">
-                        <label for="gift-from">Gift From</label>
-                        <input type="text" id="gift-from" name="giftFrom" maxlength="24">
+                      <div class="field-row">
+                        <div class="field">
+                          <label for="xb-storage">Storage Required</label>
+                          <input type="text" id="xb-storage" maxlength="28">
+                        </div>
+                        <div class="field">
+                          <label for="xb-audio">Audio Tech</label>
+                          <input type="text" id="xb-audio" maxlength="28">
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div id="pane-barcode-fields" hidden>
-                  <div class="field">
-                    <label for="barcode-digits">UPC-A 11/12 Digits</label>
-                    <input type="text" id="barcode-digits" name="barcodeDigits" inputmode="numeric" maxlength="12">
+                <!-- Steam Controls -->
+                <div id="spec-pane-steam" class="platform-spec-pane" hidden>
+                  <div class="toggleable-group">
+                    <div class="field-header-row">
+                      <label for="st-features">Steam Feature Chips (comma-separated)</label>
+                      <label class="vis-chip" for="vis-steamFeatures">
+                        <input type="checkbox" id="vis-steamFeatures" data-vis-key="steamFeatures" checked>
+                        <span>Show</span>
+                      </label>
+                    </div>
+                    <div data-vis-target="steamFeatures">
+                      <input type="text" id="st-features" maxlength="130">
+                    </div>
+                  </div>
+
+                  <div class="toggleable-card">
+                    <div class="field-header-row">
+                      <span class="group-title">System Requirements Table</span>
+                      <label class="vis-chip" for="vis-steamSysReq">
+                        <input type="checkbox" id="vis-steamSysReq" data-vis-key="steamSysReq" checked>
+                        <span>Show</span>
+                      </label>
+                    </div>
+                    <div class="toggleable-card-body" data-vis-target="steamSysReq">
+                      <div class="field-row">
+                        <div class="field">
+                          <label for="st-min-os">Min OS</label>
+                          <input type="text" id="st-min-os" maxlength="45">
+                        </div>
+                        <div class="field">
+                          <label for="st-rec-os">Rec OS</label>
+                          <input type="text" id="st-rec-os" maxlength="45">
+                        </div>
+                      </div>
+                      <div class="field-row">
+                        <div class="field">
+                          <label for="st-min-cpu">Min CPU</label>
+                          <input type="text" id="st-min-cpu" maxlength="48">
+                        </div>
+                        <div class="field">
+                          <label for="st-rec-cpu">Rec CPU</label>
+                          <input type="text" id="st-rec-cpu" maxlength="48">
+                        </div>
+                      </div>
+                      <div class="field-row">
+                        <div class="field">
+                          <label for="st-min-gpu">Min GPU</label>
+                          <input type="text" id="st-min-gpu" maxlength="48">
+                        </div>
+                        <div class="field">
+                          <label for="st-rec-gpu">Rec GPU</label>
+                          <input type="text" id="st-rec-gpu" maxlength="48">
+                        </div>
+                      </div>
+                      <div class="field-row">
+                        <div class="field">
+                          <label for="st-min-ram">Min RAM</label>
+                          <input type="text" id="st-min-ram" maxlength="40">
+                        </div>
+                        <div class="field">
+                          <label for="st-min-disk">Storage Space</label>
+                          <input type="text" id="st-min-disk" maxlength="40">
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
+          </details>
 
-            <div class="toggleable-group">
+          <!-- Details 5: Gift Code Pass, Barcode & Legal -->
+          <details class="inspector-section">
+            <summary>Gift Code Pass, Barcode &amp; Legal</summary>
+            <div class="section-body">
               <div class="field-header-row">
-                <label for="legal-text">Copyright &amp; Legal Fine Print</label>
-                <label class="vis-chip" for="vis-legal">
-                  <input type="checkbox" id="vis-legal" data-vis-key="legal" checked>
-                  <span>Show</span>
+                <span class="group-title">Back ESRB Descriptor Box</span>
+                <label class="vis-chip" for="vis-backEsrb">
+                  <input type="checkbox" id="vis-backEsrb" data-vis-key="backEsrb" checked>
+                  <span>Show on Back</span>
                 </label>
               </div>
-              <div data-vis-target="legal">
-                <textarea id="legal-text" name="legalText" rows="2" maxlength="260"></textarea>
+
+              <div class="toggleable-card">
+                <div class="field-header-row">
+                  <span class="group-title">Gift Code Pass / Barcode Box</span>
+                  <label class="vis-chip" for="vis-giftBox">
+                    <input type="checkbox" id="vis-giftBox" data-vis-key="giftBox" checked>
+                    <span>Show Box</span>
+                  </label>
+                </div>
+
+                <div class="toggleable-card-body" data-vis-target="giftBox">
+                  <fieldset class="esrb-fieldset">
+                    <legend>Box Mode</legend>
+                    <div class="mode-pills">
+                      <div>
+                        <input type="radio" id="gift-mode-gift" name="giftMode" value="gift" class="visually-hidden" checked>
+                        <label for="gift-mode-gift" class="mode-pill">Digital Gift Code Pass</label>
+                      </div>
+                      <div>
+                        <input type="radio" id="gift-mode-barcode" name="giftMode" value="barcode" class="visually-hidden">
+                        <label for="gift-mode-barcode" class="mode-pill">UPC-A Retail Barcode</label>
+                      </div>
+                    </div>
+                  </fieldset>
+
+                  <div class="toggleable-group">
+                    <div class="field-header-row">
+                      <label for="gift-badge-text">Box Header Banner</label>
+                      <label class="vis-chip" for="vis-giftHeader">
+                        <input type="checkbox" id="vis-giftHeader" data-vis-key="giftHeader" checked>
+                        <span>Show</span>
+                      </label>
+                    </div>
+                    <div data-vis-target="giftHeader">
+                      <input type="text" id="gift-badge-text" name="giftBadgeText" maxlength="46">
+                    </div>
+                  </div>
+
+                  <div id="pane-gift-fields" class="toggleable-card-body">
+                    <div class="toggleable-group">
+                      <div class="field-header-row">
+                        <label for="gift-code">Redemption Code</label>
+                        <label class="vis-chip" for="vis-giftCode">
+                          <input type="checkbox" id="vis-giftCode" data-vis-key="giftCode" checked>
+                          <span>Show</span>
+                        </label>
+                      </div>
+                      <div data-vis-target="giftCode">
+                        <input type="text" id="gift-code" name="giftCode" maxlength="38">
+                      </div>
+                    </div>
+
+                    <div class="toggleable-group">
+                      <div class="field-header-row">
+                        <span class="group-title">Recipient &amp; Sender Lines</span>
+                        <label class="vis-chip" for="vis-giftToFrom">
+                          <input type="checkbox" id="vis-giftToFrom" data-vis-key="giftToFrom" checked>
+                          <span>Show</span>
+                        </label>
+                      </div>
+                      <div class="field-row" data-vis-target="giftToFrom">
+                        <div class="field">
+                          <label for="gift-to">Gift To</label>
+                          <input type="text" id="gift-to" name="giftTo" maxlength="24">
+                        </div>
+                        <div class="field">
+                          <label for="gift-from">Gift From</label>
+                          <input type="text" id="gift-from" name="giftFrom" maxlength="24">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="pane-barcode-fields" hidden>
+                    <div class="field">
+                      <label for="barcode-digits">UPC-A 11/12 Digits</label>
+                      <input type="text" id="barcode-digits" name="barcodeDigits" inputmode="numeric" maxlength="12">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="toggleable-group">
+                <div class="field-header-row">
+                  <label for="legal-text">Copyright &amp; Legal Fine Print</label>
+                  <label class="vis-chip" for="vis-legal">
+                    <input type="checkbox" id="vis-legal" data-vis-key="legal" checked>
+                    <span>Show</span>
+                  </label>
+                </div>
+                <div data-vis-target="legal">
+                  <textarea id="legal-text" name="legalText" rows="2" maxlength="260"></textarea>
+                </div>
               </div>
             </div>
+          </details>
+
+          <!-- Details 6: Printable PDF Sheet & Marks -->
+          <details class="inspector-section">
+            <summary>Printable PDF Sheet &amp; Marks</summary>
+            <div class="section-body">
+              <div class="field">
+                <label for="sheet-size">PDF Paper / Trim Mode</label>
+                <select id="sheet-size" name="sheetSize">
+                  <option value="letter">US Letter Landscape (11 × 8.5 in) + Trim Marks</option>
+                  <option value="a4">A4 Landscape (297 × 210 mm) + Trim Marks</option>
+                  <option value="legal">US Legal Landscape (14 × 8.5 in) + Trim Marks</option>
+                  <option value="tabloid">Tabloid / Ledger (17 × 11 in) + Trim Marks</option>
+                  <option value="trim">Exact 1:1 Insert Trim Size (Borderless Page)</option>
+                </select>
+              </div>
+
+              <div id="sheet-fit-banner" class="fit-banner fit-good" role="status" aria-live="polite">
+                Fits US Letter cleanly with crop marks &amp; 50 mm scale check ruler.
+              </div>
+
+              <fieldset class="checkbox-row-group" id="print-marks-fieldset">
+                <legend>Exterior Sheet Guides (Outside Trim Area)</legend>
+                <div class="check-grid">
+                  <label class="check-item" for="chk-crop">
+                    <input type="checkbox" id="chk-crop" name="includeCropMarks" checked>
+                    <span>Corner Trim Marks</span>
+                  </label>
+                  <label class="check-item" for="chk-fold">
+                    <input type="checkbox" id="chk-fold" name="includeFoldGuides" checked>
+                    <span>Spine Fold Ticks</span>
+                  </label>
+                  <label class="check-item" for="chk-ruler">
+                    <input type="checkbox" id="chk-ruler" name="includeScaleRuler" checked>
+                    <span>50 mm Scale Check Bar</span>
+                  </label>
+                </div>
+              </fieldset>
+            </div>
+          </details>
+
+          <div class="step-nav-footer step-nav-split">
+            <button type="button" id="btn-back-artwork" class="btn btn-ghost">Back</button>
+            <button type="submit" id="btn-step-download-pdf" class="btn btn-primary">
+              <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M2.5 12.5h11"/></svg>
+              <span>Download PDF</span>
+            </button>
           </div>
-        </details>
+        </section>
       </form>
     </aside>
 
@@ -925,104 +1089,40 @@
     </form>
   </dialog>
 
-  <!-- SteamGridDB Search & Artwork Picker Modal -->
+  <!-- Optional Expanded Artwork Gallery Dialog -->
   <dialog id="sgdb-dialog" closedby="any" aria-labelledby="sgdb-dialog-title" class="sgdb-dialog">
-    <div class="sgdb-shell">
+    <div class="sgdb-shell sgdb-shell-expanded">
       <header class="dialog-header">
         <div>
-          <h2 id="sgdb-dialog-title">SteamGridDB — Find Game Title &amp; Cover Artwork</h2>
-          <p class="sgdb-sub">Search official &amp; community box grids, wide back-cover heroes, clear PNG logos, and screenshots.</p>
+          <h2 id="sgdb-dialog-title">Artwork Gallery</h2>
+          <p class="sgdb-sub" id="sgdb-modal-sub">Browse all SteamGridDB covers, heroes, logos, and screenshots.</p>
         </div>
-        <button type="button" id="btn-close-sgdb" class="btn-icon" aria-label="Close SteamGridDB browser">
+        <button type="button" id="btn-close-sgdb" class="btn-icon" aria-label="Close artwork gallery">
           <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
         </button>
       </header>
 
-      <!-- Collapsible API Key Bar -->
-      <details id="sgdb-key-details" class="sgdb-key-details">
-        <summary class="sgdb-key-summary">
-          <span id="sgdb-key-badge" class="sgdb-key-badge is-missing">API Key Required — Click to Set Up</span>
-          <span class="sgdb-key-hint">Saved locally in your browser (or via <code>STEAMGRIDDB_API_KEY</code> in <code>.env</code>)</span>
-        </summary>
-        <div class="sgdb-key-body">
-          <div class="sgdb-key-row">
-            <div class="field sgdb-key-field">
-              <label for="sgdb-api-key">SteamGridDB API v2 Key</label>
-              <div class="key-input-wrap">
-                <input type="password" id="sgdb-api-key" placeholder="Paste your SteamGridDB Bearer API key..." autocomplete="off">
-                <button type="button" id="btn-toggle-sgdb-key" class="btn btn-ghost btn-xs" aria-pressed="false">Show</button>
-              </div>
-            </div>
-            <button type="button" id="btn-save-sgdb-key" class="btn btn-secondary">Save Key</button>
-            <a href="https://www.steamgriddb.com/profile/preferences/api" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
-              <span>Get Free API Key</span>
-              <svg class="btn-svg-xs" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9"/></svg>
-            </a>
-          </div>
-          <p class="sgdb-proxy-note" id="sgdb-proxy-note">
-            Make sure the local studio server is running (<code>npm start</code>) so requests proxy cleanly without browser CORS limits.
-          </p>
-        </div>
-      </details>
-
-      <!-- Game Title Search -->
-      <div class="sgdb-search-zone">
-        <search>
-          <form id="sgdb-search-form" action="#sgdb-search" method="get" class="sgdb-search-form">
-            <label for="sgdb-search-input" class="visually-hidden">Search game title on SteamGridDB</label>
-            <input
-              type="search"
-              id="sgdb-search-input"
-              name="term"
-              placeholder="Search game title (e.g. Hades II, Elden Ring, Cyberpunk 2077, Zelda, Balatro)..."
-              enterkeyhint="search"
-            >
-            <button type="submit" id="btn-sgdb-search" class="btn btn-sgdb">Search Games</button>
-          </form>
-        </search>
-
-        <div class="sgdb-options-row">
-          <label class="check-item" for="sgdb-sync-title">
-            <input type="checkbox" id="sgdb-sync-title" checked>
-            <span>Auto-apply selected Game Title &amp; Subtitle to cover</span>
-          </label>
-          <button type="button" id="btn-import-steam-meta" class="btn btn-secondary btn-xs" hidden>
-            Import Steam Description &amp; Publisher
-          </button>
-        </div>
-
-        <div id="sgdb-games-list" class="sgdb-games-strip" role="listbox" aria-label="Matching SteamGridDB games"></div>
-      </div>
-
-      <!-- Asset Type Tabs -->
       <div class="sgdb-tabs-bar">
-        <div class="sgdb-tabs" role="tablist" aria-label="Artwork Categories">
+        <div class="sgdb-tabs" role="tablist" aria-label="Expanded Artwork Categories">
           <button type="button" role="tab" aria-selected="true" class="sgdb-tab is-active" data-sgdb-tab="frontCovers">
-            Front Box Art <span class="tab-count" id="cnt-frontCovers">0</span>
+            Front Box Art <span class="tab-count" data-cnt-mirror="frontCovers">0</span>
           </button>
           <button type="button" role="tab" aria-selected="false" class="sgdb-tab" data-sgdb-tab="backHeroes">
-            Back Key Art &amp; Heroes <span class="tab-count" id="cnt-backHeroes">0</span>
+            Back Key Art &amp; Heroes <span class="tab-count" data-cnt-mirror="backHeroes">0</span>
           </button>
           <button type="button" role="tab" aria-selected="false" class="sgdb-tab" data-sgdb-tab="logos">
-            Clear Title Logos <span class="tab-count" id="cnt-logos">0</span>
+            Clear Title Logos <span class="tab-count" data-cnt-mirror="logos">0</span>
           </button>
           <button type="button" role="tab" aria-selected="false" class="sgdb-tab" data-sgdb-tab="screenshots">
-            16:9 Screenshots <span class="tab-count" id="cnt-screenshots">0</span>
+            16:9 Screenshots <span class="tab-count" data-cnt-mirror="screenshots">0</span>
           </button>
         </div>
       </div>
 
-      <!-- Artwork Gallery -->
-      <div id="sgdb-gallery" class="sgdb-gallery" aria-live="polite">
-        <div class="sgdb-empty">
-          Search for a game title above to browse Front Cover Grids, Back Cover Heroes, Transparent Logos, and Screenshots.
-        </div>
-      </div>
+      <div id="sgdb-modal-gallery" class="sgdb-gallery" aria-live="polite"></div>
 
-      <!-- Modal Footer -->
       <footer class="sgdb-footer">
-        <div class="sgdb-slot-pills" id="sgdb-slot-pills"></div>
-        <div id="sgdb-status-msg" class="sgdb-status-msg" role="status" aria-live="polite"></div>
+        <div id="sgdb-modal-status" class="sgdb-status-msg" role="status" aria-live="polite"></div>
         <button type="button" id="btn-done-sgdb" class="btn btn-primary">Done — Return to Cover</button>
       </footer>
     </div>

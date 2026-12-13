@@ -255,28 +255,303 @@ async function sgdbFetchJson(endpointPath, apiKey) {
   return body;
 }
 
-/**
- * Optional non-blocking lookup of official 16:9 Steam Store screenshots & short blurb
- * when SteamGridDB knows the game's Steam App ID.
- */
-async function fetchOptionalSteamStoreDetails(steamAppId) {
-  if (!steamAppId || !/^\d+$/.test(String(steamAppId))) return null;
+function decodeHtmlEntities(input) {
+  return String(input || '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/li>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&reg;/g, '®')
+    .replace(/&trade;/g, '™')
+    .replace(/&copy;/g, '©')
+    .replace(/\r/g, '')
+    .trim();
+}
+
+function normalizeTitleKey(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[™®©]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function extractReleaseYear(dateStr, unixSeconds) {
+  const match = String(dateStr || '').match(/\b(19\d{2}|20\d{2})\b/);
+  if (match) return Number(match[1]);
+  if (unixSeconds) {
+    const yr = new Date(Number(unixSeconds) * 1000).getUTCFullYear();
+    if (yr >= 1975 && yr <= 2100) return yr;
+  }
+  return null;
+}
+
+export function parseSteamPcRequirements(html) {
+  if (!html || typeof html !== 'string') return null;
+  const plain = decodeHtmlEntities(html);
+  const lines = plain
+    .split('\n')
+    .map((l) => l.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+
+  const out = {};
+  const clamp = (v, max) => String(v || '').trim().slice(0, max);
+
+  for (const line of lines) {
+    const m = line.match(/^([A-Za-z0-9\s/*]+?):\s*(.+)$/);
+    if (!m) continue;
+    const key = m[1].toLowerCase().replace(/\*/g, '').trim();
+    const val = m[2].trim();
+    if (!val) continue;
+
+    if (key === 'os' && !out.os) out.os = clamp(val, 45);
+    else if ((key === 'processor' || key === 'cpu') && !out.cpu) out.cpu = clamp(val, 48);
+    else if ((key === 'memory' || key === 'ram') && !out.ram) out.ram = clamp(val, 40);
+    else if ((key === 'graphics' || key === 'gpu' || key === 'video card') && !out.gpu) {
+      out.gpu = clamp(val, 48);
+    } else if ((key === 'storage' || key === 'hard drive' || key === 'disk space') && !out.storage) {
+      out.storage = clamp(val, 40);
+    }
+  }
+
+  return Object.keys(out).length ? out : null;
+}
+
+export function parseSteamEsrb(ratings) {
+  const esrb = ratings?.esrb;
+  if (!esrb || !esrb.rating) return null;
+  const raw = String(esrb.rating).toLowerCase().trim();
+  const map = {
+    e: 'E',
+    ec: 'E',
+    e10: 'E10+',
+    'e10+': 'E10+',
+    t: 'T',
+    m: 'M',
+    ao: 'M',
+    rp: 'RP'
+  };
+  const rating = map[raw];
+  if (!rating) return null;
+
+  const descriptors = String(esrb.descriptors || '')
+    .split(/\r?\n|,/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join(', ')
+    .slice(0, 120);
+
+  const interact = String(esrb.interactive_elements || '')
+    .split(/\r?\n|,/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join(', ')
+    .slice(0, 60);
+
+  return { rating, descriptors, interact };
+}
+
+function cleanWikiValue(raw) {
+  if (!raw) return '';
+  let text = String(raw)
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
+    .replace(/<ref[^>]*\/>/gi, '')
+    .replace(/<br\s*\/?>/gi, ', ');
+
+  // Unwrap common infobox list/format templates
+  text = text.replace(/\{\{\s*(?:plainlist|flatlist|ubl|unbulleted list|hlist|vgrelease)[^|]*\|([\s\S]*?)\}\}/gi, '$1');
+  text = text.replace(/\{\{\s*(?:nowrap|small|abbr)\|([^}|]+)(?:\|[^}]*)?\}\}/gi, '$1');
+  text = text.replace(/\{\{[^{}]*\}\}/g, '');
+
+  // Convert [[Target|Display]] -> Display, [[Target]] -> Target
+  text = text.replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, '$1');
+  text = text.replace(/'''?/g, '');
+
+  // Split bullet/newline list and pick first clean item
+  const items = text
+    .split(/\n|\*|,|;/)
+    .map((s) => s.replace(/^\s*[-•*]+\s*/, '').replace(/\s+/g, ' ').trim())
+    .filter((s) => s.length >= 2 && !/^(?:jp|na|eu|ww|pal|us|uk)$/i.test(s));
+
+  return (items[0] || '').slice(0, 36);
+}
+
+export function parseWikipediaInfobox(wikitext) {
+  if (!wikitext || typeof wikitext !== 'string') return {};
+  const extractField = (fieldName) => {
+    const re = new RegExp(`^\\|\\s*${fieldName}\\s*=\\s*(.+?)(?=\\n\\s*\\||\\n\\s*\\}\\}|$)`, 'ims');
+    const m = wikitext.match(re);
+    return m ? cleanWikiValue(m[1]) : '';
+  };
+
+  return {
+    publisher: extractField('publisher'),
+    developer: extractField('developer'),
+    genre: extractField('genre')
+  };
+}
+
+export function inferKnownPublisher(gameName) {
+  const n = normalizeTitleKey(gameName);
+  if (!n) return '';
+  const nintendoPatterns = [
+    /\bzelda\b/,
+    /\bmario\b/,
+    /\bmetroid\b/,
+    /\bkirby\b/,
+    /\bsplatoon\b/,
+    /\bpikmin\b/,
+    /\banimal crossing\b/,
+    /\bsuper smash bros\b/,
+    /\bdonkey kong\b/,
+    /\bfire emblem\b/,
+    /\bxenoblade\b/,
+    /\bluigi s mansion\b/,
+    /\bpokemon\b/,
+    /\bpoke\b/,
+    /\bstar fox\b/,
+    /\bf zero\b/,
+    /\byoshi\b/,
+    /\bwario\b/,
+    /\bastral chain\b/,
+    /\bring fit\b/
+  ];
+  if (nintendoPatterns.some((re) => re.test(n))) return 'Nintendo';
+
+  const xboxPatterns = [
+    /\bhalo\b/,
+    /\bforza\b/,
+    /\bgears of war\b/,
+    /\bgears 5\b/,
+    /\bfable\b/,
+    /\bsea of thieves\b/,
+    /\bgrounded\b/,
+    /\bstate of decay\b/,
+    /\bhellblade\b/,
+    /\bavowed\b/
+  ];
+  if (xboxPatterns.some((re) => re.test(n))) return 'Xbox Game Studios';
+
+  return '';
+}
+
+async function searchSteamAppIdByName(gameName) {
+  const q = String(gameName || '').trim();
+  if (!q) return null;
   try {
     const res = await httpsGetBuffer(
-      `https://store.steampowered.com/api/appdetails?appids=${steamAppId}&l=english`,
+      `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(q)}&l=english&cc=us`,
+      {},
+      3500
+    );
+    if (res.status !== 200) return null;
+    const json = JSON.parse(res.buffer.toString('utf8'));
+    const items = Array.isArray(json?.items) ? json.items : [];
+    if (!items.length) return null;
+
+    const target = normalizeTitleKey(q);
+    const exact = items.find((it) => normalizeTitleKey(it.name) === target);
+    if (exact?.id) return String(exact.id);
+
+    const close = items.find((it) => {
+      const cand = normalizeTitleKey(it.name);
+      return cand.startsWith(target) || target.startsWith(cand);
+    });
+    return close?.id ? String(close.id) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchOptionalWikipediaGameMeta(gameName) {
+  const q = String(gameName || '').trim();
+  if (!q) return null;
+  try {
+    const searchUrl =
+      `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+        `${q} video game`
+      )}&srlimit=3&format=json`;
+    const sRes = await httpsGetBuffer(searchUrl, {}, 3500);
+    if (sRes.status !== 200) return null;
+    const sJson = JSON.parse(sRes.buffer.toString('utf8'));
+    const hits = sJson?.query?.search || [];
+    if (!hits.length) return null;
+
+    const target = normalizeTitleKey(q);
+    const best =
+      hits.find((h) => normalizeTitleKey(h.title).includes(target)) || hits[0];
+    if (!best?.title) return null;
+
+    const pageUrl =
+      `https://en.wikipedia.org/w/api.php?action=query&prop=extracts|revisions&exintro=1&explaintext=1&exsentences=2&rvprop=content&rvsection=0&format=json&titles=${encodeURIComponent(
+        best.title
+      )}`;
+    const pRes = await httpsGetBuffer(pageUrl, {}, 3500);
+    if (pRes.status !== 200) return null;
+    const pJson = JSON.parse(pRes.buffer.toString('utf8'));
+    const pages = pJson?.query?.pages || {};
+    const page = Object.values(pages)[0];
+    if (!page || page.missing) return null;
+
+    const wikitext = page.revisions?.[0]?.['*'] || '';
+    const info = parseWikipediaInfobox(wikitext);
+    const shortDescription = String(page.extract || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 360);
+
+    return {
+      publisher: info.publisher || '',
+      developer: info.developer || '',
+      genres: info.genre ? [info.genre] : [],
+      shortDescription
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Optional non-blocking lookup of official 16:9 Steam Store screenshots, publisher,
+ * ESRB rating, categories, system requirements & short blurb.
+ */
+async function fetchOptionalSteamStoreDetails(steamAppId, fallbackTitle = '') {
+  let resolvedId = steamAppId && /^\d+$/.test(String(steamAppId)) ? String(steamAppId) : null;
+  if (!resolvedId && fallbackTitle) {
+    resolvedId = await searchSteamAppIdByName(fallbackTitle);
+  }
+  if (!resolvedId) return null;
+
+  try {
+    const res = await httpsGetBuffer(
+      `https://store.steampowered.com/api/appdetails?appids=${resolvedId}&l=english&cc=us`,
       {},
       4500
     );
     if (res.status !== 200) return null;
     const json = JSON.parse(res.buffer.toString('utf8'));
-    const entry = json?.[String(steamAppId)];
+    const entry = json?.[resolvedId];
     if (!entry?.success || !entry?.data) return null;
     const d = entry.data;
     return {
-      steamAppId: String(steamAppId),
-      shortDescription: d.short_description || '',
-      publishers: Array.isArray(d.publishers) ? d.publishers : [],
-      developers: Array.isArray(d.developers) ? d.developers : [],
+      steamAppId: resolvedId,
+      shortDescription: decodeHtmlEntities(d.short_description || ''),
+      publishers: Array.isArray(d.publishers) ? d.publishers.map((p) => String(p).trim()).filter(Boolean) : [],
+      developers: Array.isArray(d.developers) ? d.developers.map((p) => String(p).trim()).filter(Boolean) : [],
+      releaseYear: extractReleaseYear(d.release_date?.date, null),
+      genres: Array.isArray(d.genres) ? d.genres.map((g) => g.description).filter(Boolean) : [],
+      categories: Array.isArray(d.categories) ? d.categories.map((c) => c.description).filter(Boolean) : [],
+      esrb: parseSteamEsrb(d.ratings),
+      pcRequirements: {
+        min: parseSteamPcRequirements(d.pc_requirements?.minimum),
+        rec: parseSteamPcRequirements(d.pc_requirements?.recommended)
+      },
       screenshots: Array.isArray(d.screenshots)
         ? d.screenshots.slice(0, 12).map((s, idx) => ({
             id: `steam-shot-${s.id ?? idx}`,
@@ -689,16 +964,60 @@ async function handleApiRequest(req, res, reqUrl) {
           sourceKind
         }));
 
-      const allGrids = normalize(gridsRes.data, 'grid');
-      const verticalGrids = allGrids.filter((g) => g.height >= g.width);
-      const wideGrids = allGrids.filter((g) => g.width > g.height);
-      const heroes = normalize(heroesRes.data, 'hero');
-      const logos = normalize(logosRes.data, 'logo');
+      const sortByBest = (arr) =>
+        [...arr].sort((a, b) => {
+          const scoreDiff = (b.upvotes || b.score || 0) - (a.upvotes || a.score || 0);
+          if (scoreDiff !== 0) return scoreDiff;
+          return (b.width * b.height) - (a.width * a.height);
+        });
 
+      const allGrids = normalize(gridsRes.data, 'grid');
+      const verticalGrids = sortByBest(allGrids.filter((g) => g.height >= g.width));
+      const wideGrids = sortByBest(allGrids.filter((g) => g.width > g.height));
+      const heroes = sortByBest(normalize(heroesRes.data, 'hero'));
+      const logos = sortByBest(normalize(logosRes.data, 'logo'));
+
+      const gameName = gameRes?.data?.name || '';
       const steamEntries = gameRes?.data?.external_platform_data?.steam;
       const steamAppId =
         Array.isArray(steamEntries) && steamEntries[0]?.id ? steamEntries[0].id : null;
-      const steamDetails = await fetchOptionalSteamStoreDetails(steamAppId);
+      const steamDetails = await fetchOptionalSteamStoreDetails(steamAppId, gameName);
+
+      let wikiMeta = null;
+      if (gameName && (!steamDetails?.publishers?.[0] || !steamDetails?.shortDescription)) {
+        wikiMeta = await fetchOptionalWikipediaGameMeta(gameName);
+      }
+
+      const publisher =
+        steamDetails?.publishers?.[0] ||
+        wikiMeta?.publisher ||
+        inferKnownPublisher(gameName) ||
+        steamDetails?.developers?.[0] ||
+        wikiMeta?.developer ||
+        '';
+      const developer =
+        steamDetails?.developers?.[0] ||
+        wikiMeta?.developer ||
+        publisher ||
+        '';
+      const shortDescription =
+        steamDetails?.shortDescription ||
+        wikiMeta?.shortDescription ||
+        '';
+      const genres =
+        (steamDetails?.genres?.length ? steamDetails.genres : wikiMeta?.genres) || [];
+      const releaseYear =
+        steamDetails?.releaseYear ||
+        extractReleaseYear('', gameRes?.data?.release_date) ||
+        null;
+
+      const metaSource = steamDetails?.publishers?.[0]
+        ? 'steam'
+        : wikiMeta?.publisher || wikiMeta?.shortDescription
+        ? 'wikipedia'
+        : publisher
+        ? 'inferred'
+        : 'sgdb';
 
       sendJson(res, 200, {
         ok: true,
@@ -707,6 +1026,18 @@ async function handleApiRequest(req, res, reqUrl) {
         backHeroes: [...heroes, ...wideGrids],
         logos,
         screenshots: steamDetails?.screenshots || [],
+        gameMeta: {
+          name: gameName,
+          releaseYear,
+          publisher,
+          developer,
+          shortDescription,
+          genres,
+          categories: steamDetails?.categories || [],
+          esrb: steamDetails?.esrb || null,
+          pcRequirements: steamDetails?.pcRequirements || null,
+          source: metaSource
+        },
         steamMeta: steamDetails
           ? {
               steamAppId: steamDetails.steamAppId,

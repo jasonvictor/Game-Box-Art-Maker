@@ -240,6 +240,48 @@ if (!aiStatus.json.hasServerKey) {
 }
 console.log('   ✓ Verified AI Copywriter status, auth guard, and title validation');
 
+console.log('5c. Verifying game metadata parsers (ESRB, PC specs, Wikipedia infobox, publisher inference)...');
+const {
+  parseSteamPcRequirements,
+  parseSteamEsrb,
+  parseWikipediaInfobox,
+  inferKnownPublisher
+} = await import('../server.mjs');
+
+const parsedReqs = parseSteamPcRequirements(
+  '<strong>Minimum:</strong><br><ul class="bb_ul"><li><strong>OS:</strong> Windows 10 64-bit<br></li><li><strong>Processor:</strong> Dual Core 2.4 GHz<br></li><li><strong>Memory:</strong> 8 GB RAM<br></li><li><strong>Graphics:</strong> GeForce GTX 950<br></li><li><strong>Storage:</strong> 10 GB available space<br></li></ul>'
+);
+assert.equal(parsedReqs.os, 'Windows 10 64-bit');
+assert.equal(parsedReqs.cpu, 'Dual Core 2.4 GHz');
+assert.equal(parsedReqs.ram, '8 GB RAM');
+assert.equal(parsedReqs.gpu, 'GeForce GTX 950');
+assert.equal(parsedReqs.storage, '10 GB available space');
+
+const parsedEsrb = parseSteamEsrb({
+  esrb: {
+    rating: 't',
+    descriptors: 'Fantasy Violence\r\nMild Blood',
+    interactive_elements: 'In-Game Purchases'
+  }
+});
+assert.equal(parsedEsrb.rating, 'T');
+assert.equal(parsedEsrb.descriptors, 'Fantasy Violence, Mild Blood');
+assert.equal(parsedEsrb.interact, 'In-Game Purchases');
+
+const wikiInfo = parseWikipediaInfobox(`{{Infobox video game
+| title = The Legend of Zelda: Tears of the Kingdom
+| developer = [[Nintendo EPD]]<ref name="dev" />
+| publisher = [[Nintendo]]
+| genre = [[Action-adventure game|Action-adventure]]
+}}`);
+assert.equal(wikiInfo.publisher, 'Nintendo');
+assert.equal(wikiInfo.developer, 'Nintendo EPD');
+assert.equal(wikiInfo.genre, 'Action-adventure');
+
+assert.equal(inferKnownPublisher('The Legend of Zelda: Breath of the Wild'), 'Nintendo');
+assert.equal(inferKnownPublisher('Halo Infinite'), 'Xbox Game Studios');
+console.log('   ✓ Verified Steam PC specs, ESRB rating, Wikipedia infobox, and franchise publisher parsers');
+
 console.log('6. Verifying back cover element visibility toggles (selective & full hide)...');
 for (const platKey of ['switch2-chrono', 'xbox-vanguard', 'steam-clockwork']) {
   const minBack = Specs.createDefaultState(platKey);

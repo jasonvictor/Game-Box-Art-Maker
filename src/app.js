@@ -1,7 +1,7 @@
 /**
  * Interactive Studio UI Controller for Game Box Maker.
- * Connects form state, local image uploads, SteamGridDB search & artwork picker,
- * camera views, JSON presets, and 100%-scale 300 DPI PDF export.
+ * Guided 4-step workflow:
+ *   1. Platform -> 2. Find Game (SteamGridDB + auto-defaults) -> 3. Artwork -> 4. Details & Print
  */
 (function () {
   'use strict';
@@ -25,6 +25,31 @@
     : 'http://127.0.0.1:4173';
 
   const IMAGE_SLOTS = ['frontArt', 'backArt', 'titleLogo', 'screen1', 'screen2', 'screen3'];
+  const STEPS = ['platform', 'game', 'artwork', 'details'];
+
+  const PLATFORM_DEFAULTS = {
+    switch2: {
+      editionBadge: 'DIGITAL GIFT EDITION',
+      frontCallout: 'FULL GAME DOWNLOAD',
+      giftBadgeText: 'DIGITAL GAME GIFT — NOT FOR RESALE',
+      giftCode: 'XXXX-XXXX-XXXX-XXXX',
+      accentColor: '#FFD166'
+    },
+    xbox: {
+      editionBadge: 'OPTIMIZED FOR SERIES X|S',
+      frontCallout: 'SMART DELIVERY',
+      giftBadgeText: 'DIGITAL GIFT EDITION — REDEEM ON XBOX',
+      giftCode: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',
+      accentColor: '#9EF01A'
+    },
+    steam: {
+      editionBadge: 'STEAM DIGITAL GIFT',
+      frontCallout: 'PC DIGITAL EDITION',
+      giftBadgeText: 'NOT FOR RESALE — DIGITAL STEAM GIFT',
+      giftCode: 'XXXXX-XXXXX-XXXXX',
+      accentColor: '#66C0F4'
+    }
+  };
 
   // Master offscreen 300 DPI canvas (used for clean zooming and pristine PDF export)
   const masterCanvas = document.createElement('canvas');
@@ -40,11 +65,13 @@
     screen3: null
   };
 
+  let activeStep = 'platform';
   let activeView = 'full'; // 'full' | 'front' | 'spine' | 'back'
   let showStudioGuides = false;
   let renderQueued = false;
+  let selectionSeq = 0;
 
-  // SteamGridDB browser state
+  // SteamGridDB & Game Metadata state
   const sgdbState = {
     hasServerKey: false,
     proxyReachable: true,
@@ -57,6 +84,15 @@
       logos: [],
       screenshots: []
     },
+    selectedAssetUrls: {
+      frontArt: null,
+      backArt: null,
+      titleLogo: null,
+      screen1: null,
+      screen2: null,
+      screen3: null
+    },
+    gameMeta: null,
     steamMeta: null
   };
 
@@ -69,6 +105,49 @@
   };
 
   const el = (id) => document.getElementById(id);
+
+  /* ==================== Stepper Workflow Navigation ==================== */
+
+  function setActiveStep(stepId) {
+    if (!STEPS.includes(stepId)) return;
+    activeStep = stepId;
+    const activeIdx = STEPS.indexOf(stepId);
+
+    document.querySelectorAll('.step-btn').forEach((btn) => {
+      const s = btn.dataset.step;
+      const idx = STEPS.indexOf(s);
+      const isActive = s === stepId;
+      const isDone =
+        idx < activeIdx ||
+        (s === 'game' && Boolean(sgdbState.selectedGame)) ||
+        (s === 'artwork' && Boolean(state.images.frontArt));
+
+      btn.classList.toggle('is-active', isActive);
+      btn.classList.toggle('is-done', !isActive && isDone);
+      if (isActive) btn.setAttribute('aria-current', 'step');
+      else btn.removeAttribute('aria-current');
+    });
+
+    document.querySelectorAll('.step-panel').forEach((panel) => {
+      panel.hidden = panel.dataset.stepPanel !== stepId;
+    });
+
+    const scrollContainer = el('cover-form');
+    if (scrollContainer) scrollContainer.scrollTop = 0;
+
+    if (stepId === 'game') {
+      checkSgdbProxyStatus();
+      const input = el('sgdb-search-input');
+      if (input && !sgdbState.selectedGame) {
+        setTimeout(() => input.focus(), 40);
+      }
+    } else if (stepId === 'artwork') {
+      renderAllSgdbGalleries();
+      renderSgdbFooterSlotPills();
+    }
+  }
+
+  /* ==================== Canvas Rendering & Telemetry ==================== */
 
   function scheduleRender() {
     if (renderQueued) return;
@@ -148,15 +227,89 @@
 
     const fit = checkSheetFit(state.platform, state.sheetSize);
     const banner = el('sheet-fit-banner');
-    banner.textContent = fit.message;
-    banner.className = `fit-banner fit-${fit.level}`;
+    if (banner) {
+      banner.textContent = fit.message;
+      banner.className = `fit-banner fit-${fit.level}`;
+    }
 
     const marksFieldset = el('print-marks-fieldset');
-    if (state.sheetSize === 'trim') {
-      marksFieldset.setAttribute('inert', '');
-    } else {
-      marksFieldset.removeAttribute('inert');
+    if (marksFieldset) {
+      if (state.sheetSize === 'trim') {
+        marksFieldset.setAttribute('inert', '');
+      } else {
+        marksFieldset.removeAttribute('inert');
+      }
     }
+  }
+
+  /* ==================== Platform & Legal Helpers ==================== */
+
+  function buildPlatformLegalText(platformId, publisher, releaseYear) {
+    const yr = releaseYear || new Date().getFullYear();
+    const pub = String(publisher || '').trim() || 'Original Publisher';
+    if (platformId === 'switch2') {
+      return `© ${yr} ${pub}. All rights reserved. Nintendo Switch is a trademark of Nintendo. Digital game gift insert — full game redeemable via Nintendo eShop.`;
+    }
+    if (platformId === 'xbox') {
+      return `© ${yr} ${pub}. Microsoft, Xbox, Xbox Series X|S, Xbox One, and the Xbox logos are trademarks of the Microsoft group of companies. Digital gift edition.`;
+    }
+    return `© ${yr} ${pub}. All rights reserved. Steam and the Steam logo are trademarks of Valve Corporation in the U.S. and/or other countries. NOT FOR RESALE.`;
+  }
+
+  function applyPlatformChange(nextPlatId) {
+    const prevPlat = PLATFORMS[state.platform] || PLATFORMS.switch2;
+    const nextPlat = PLATFORMS[nextPlatId] || PLATFORMS.switch2;
+    const prevDefs = PLATFORM_DEFAULTS[prevPlat.id] || PLATFORM_DEFAULTS.switch2;
+    const nextDefs = PLATFORM_DEFAULTS[nextPlat.id] || PLATFORM_DEFAULTS.switch2;
+
+    state.platform = nextPlat.id;
+
+    if (state.sheetSize === 'letter' && nextPlat.widthMm > 260) {
+      state.sheetSize = 'a4';
+      el('sheet-size').value = 'a4';
+    } else if (nextPlat.id === 'switch2' && state.sheetSize === 'a4') {
+      state.sheetSize = 'letter';
+      el('sheet-size').value = 'letter';
+    }
+
+    // Update platform-specific default badges/gift text if user hasn't customized them
+    if (!state.editionBadge || state.editionBadge === prevDefs.editionBadge) {
+      state.editionBadge = nextDefs.editionBadge;
+      el('edition-badge').value = state.editionBadge;
+    }
+    if (!state.frontCallout || state.frontCallout === prevDefs.frontCallout) {
+      state.frontCallout = nextDefs.frontCallout;
+      el('front-callout').value = state.frontCallout;
+    }
+    if (!state.giftBadgeText || state.giftBadgeText === prevDefs.giftBadgeText) {
+      state.giftBadgeText = nextDefs.giftBadgeText;
+      el('gift-badge-text').value = state.giftBadgeText;
+    }
+    if (!state.giftCode || state.giftCode === prevDefs.giftCode) {
+      state.giftCode = nextDefs.giftCode;
+      el('gift-code').value = state.giftCode;
+    }
+    if (state.accentColor === prevDefs.accentColor) {
+      state.accentColor = nextDefs.accentColor;
+      el('accent-color').value = state.accentColor;
+    }
+
+    // Keep real publisher/year in legal text if a game was selected
+    if (sgdbState.selectedGame) {
+      state.legalText = buildPlatformLegalText(
+        nextPlat.id,
+        state.publisher || sgdbState.gameMeta?.publisher,
+        sgdbState.gameMeta?.releaseYear
+      );
+      el('legal-text').value = state.legalText;
+    } else if (!state.legalText || state.legalText === prevPlat.legalDefault) {
+      state.legalText = nextPlat.legalDefault;
+      el('legal-text').value = state.legalText;
+    }
+
+    populateSpineStyleOptions(nextPlat.id, nextPlat.defaultSpineStyle);
+    syncPlatformSpecPanes(nextPlat.id);
+    scheduleRender();
   }
 
   function populateSpineStyleOptions(platformId, selectedStyle) {
@@ -247,8 +400,8 @@
     el('cap-3').value = caps[2] || '';
 
     // Switch 2
-    el('sw-tv').value = state.switchPlayers?.tv || '1–4';
-    el('sw-tabletop').value = state.switchPlayers?.tabletop || '1–4';
+    el('sw-tv').value = state.switchPlayers?.tv || '1';
+    el('sw-tabletop').value = state.switchPlayers?.tabletop || '1';
     el('sw-handheld').value = state.switchPlayers?.handheld || '1';
     el('sw-specs').value = state.switchSpecs || '';
 
@@ -308,10 +461,13 @@
     });
   }
 
+  /* ==================== Image Slot Loading ==================== */
+
   function loadDataUrlIntoSlot(slot, dataUrl, labelName = 'Custom Image') {
     if (!dataUrl) {
       loadedImages[slot] = null;
       state.images[slot] = null;
+      sgdbState.selectedAssetUrls[slot] = null;
       updateUploadSlotUI(slot, null);
       scheduleRender();
       return Promise.resolve();
@@ -369,6 +525,7 @@
     }
     const reader = new FileReader();
     reader.onload = () => {
+      sgdbState.selectedAssetUrls[slot] = null;
       loadDataUrlIntoSlot(slot, String(reader.result), file.name);
     };
     reader.readAsDataURL(file);
@@ -427,6 +584,8 @@
       toast.hidden = true;
     }, 6500);
   }
+
+  /* ==================== PDF & JSON Export ==================== */
 
   function exportPrintablePdf() {
     const btn = el('btn-download-pdf');
@@ -503,10 +662,10 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-    showToast(`✓ Saved repeatable JSON config (${slug}-${state.platform}-project.json)`);
+    showToast(`Saved repeatable JSON config (${slug}-${state.platform}-project.json)`);
   }
 
-  /* ==================== SteamGridDB Integration ==================== */
+  /* ==================== SteamGridDB & Auto-Defaulting ==================== */
 
   function getSavedSgdbKey() {
     try {
@@ -530,15 +689,16 @@
     const localKey = getSavedSgdbKey();
     const badge = el('sgdb-key-badge');
     const details = el('sgdb-key-details');
+    if (!badge || !details) return;
 
     if (localKey) {
-      badge.textContent = '✓ Browser API Key Ready';
+      badge.textContent = 'Browser Key Ready';
       badge.className = 'sgdb-key-badge is-ready';
     } else if (sgdbState.hasServerKey) {
-      badge.textContent = '✓ Server .env API Key Active';
+      badge.textContent = 'Server .env Key Active';
       badge.className = 'sgdb-key-badge is-ready';
     } else {
-      badge.textContent = 'API Key Required — Click to Set Up';
+      badge.textContent = 'API Key Required';
       badge.className = 'sgdb-key-badge is-missing';
       details.open = true;
     }
@@ -552,11 +712,11 @@
       sgdbState.proxyReachable = true;
       sgdbState.hasServerKey = Boolean(data.hasServerKey);
       el('sgdb-proxy-note').textContent =
-        'Connected to local SteamGridDB proxy — images import cleanly at full resolution with zero CORS/canvas restrictions.';
+        'Connected to local SteamGridDB proxy — images import cleanly at full resolution.';
     } catch {
       sgdbState.proxyReachable = false;
       el('sgdb-proxy-note').textContent =
-        'Local proxy server is not running. Run "npm start" (node server.mjs) and open http://127.0.0.1:4173 to enable live SteamGridDB search.';
+        'Local proxy server is not running. Run "npm start" and open http://127.0.0.1:4173.';
     }
     updateSgdbKeyStatusUI();
   }
@@ -586,33 +746,35 @@
   }
 
   function setSgdbStatus(msg) {
-    el('sgdb-status-msg').textContent = msg || '';
+    const s1 = el('sgdb-status-msg');
+    const s2 = el('sgdb-modal-status');
+    if (s1) s1.textContent = msg || '';
+    if (s2) s2.textContent = msg || '';
   }
 
   function renderSgdbFooterSlotPills() {
     const wrap = el('sgdb-slot-pills');
     if (!wrap) return;
     const defs = [
-      ['frontArt', 'Front Art'],
-      ['backArt', 'Back Art'],
-      ['titleLogo', 'Logo PNG'],
-      ['screen1', 'Shot 1'],
-      ['screen2', 'Shot 2'],
-      ['screen3', 'Shot 3']
+      ['frontArt', 'Front', 'frontCovers'],
+      ['backArt', 'Back', 'backHeroes'],
+      ['titleLogo', 'Logo', 'logos'],
+      ['screen1', 'Shot 1', 'screenshots'],
+      ['screen2', 'Shot 2', 'screenshots'],
+      ['screen3', 'Shot 3', 'screenshots']
     ];
     wrap.innerHTML = '';
-    for (const [slot, label] of defs) {
-      const span = document.createElement('span');
+    for (const [slot, label, tab] of defs) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
       const filled = Boolean(state.images[slot]);
-      span.className = `slot-state-pill${filled ? ' is-filled' : ''}`;
-      span.textContent = filled ? `✓ ${label}` : label;
-      wrap.appendChild(span);
+      btn.className = `slot-state-pill${filled ? ' is-filled' : ''}`;
+      btn.textContent = filled ? `✓ ${label}` : label;
+      btn.addEventListener('click', () => setActiveSgdbTab(tab));
+      wrap.appendChild(btn);
     }
   }
 
-  /**
-   * Splits a game name like "Metroid Prime 4: Beyond" into Title + Subtitle cleanly.
-   */
   function splitGameTitle(fullName) {
     const clean = String(fullName || '').trim();
     const colonIdx = clean.indexOf(':');
@@ -632,6 +794,248 @@
     return { title: clean, subtitle: '' };
   }
 
+  function buildGameFeatures(meta, platform) {
+    const genres = (meta?.genres || []).filter(Boolean);
+    const cats = (meta?.categories || []).filter(Boolean);
+    const bullets = [];
+
+    if (genres.length) {
+      bullets.push(`${genres.slice(0, 3).join(', ')} experience for ${platform.name}`.slice(0, 82));
+    } else {
+      bullets.push(`Full digital gift edition ready to play on ${platform.name}`.slice(0, 82));
+    }
+
+    const mpCats = cats.filter((c) => /co-op|multi-player|pvp|split screen|cross-platform/i.test(c));
+    if (mpCats.length) {
+      bullets.push(`Includes ${mpCats.slice(0, 3).join(', ')}`.slice(0, 82));
+    } else if (cats.some((c) => /single-player/i.test(c))) {
+      bullets.push('Rich single-player campaign with cloud save support');
+    } else if (meta?.developer) {
+      bullets.push(`Crafted by ${meta.developer}`.slice(0, 82));
+    } else {
+      bullets.push(`Official ${platform.shortName} digital download edition`);
+    }
+
+    const techCats = cats.filter((c) => /controller|achievement|cloud|workshop|hdr|remote play/i.test(c));
+    if (techCats.length) {
+      bullets.push(`Supports ${techCats.slice(0, 3).join(', ')}`.slice(0, 82));
+    } else if (platform.id === 'switch2') {
+      bullets.push('Play at home in TV mode or on the go in Tabletop and Handheld modes');
+    } else if (platform.id === 'xbox') {
+      bullets.push('Optimized console performance with cloud saves and achievements');
+    } else {
+      bullets.push('Full PC customization with Steam Cloud saves and achievements');
+    }
+
+    return bullets.slice(0, 3);
+  }
+
+  function buildGameHeadline(title, subtitle, genres, platform) {
+    if (subtitle && subtitle.length >= 4 && subtitle.length <= 44) {
+      return `${title} — ${subtitle}`.toUpperCase().slice(0, 64);
+    }
+    if (genres?.length) {
+      return `${genres.slice(0, 2).join(' & ')} ON ${platform.shortName}`.toUpperCase().slice(0, 64);
+    }
+    return `EXPERIENCE ${title}`.toUpperCase().slice(0, 64);
+  }
+
+  function applyGameMetadataToState(game, meta, assetsData) {
+    const platform = PLATFORMS[state.platform] || PLATFORMS.switch2;
+    const platDefs = PLATFORM_DEFAULTS[platform.id] || PLATFORM_DEFAULTS.switch2;
+    const { title, subtitle } = splitGameTitle(game?.name || meta?.name || '');
+
+    state.title = title;
+    state.subtitle = subtitle;
+    state.publisher = (meta?.publisher || meta?.developer || '').slice(0, 36);
+    state.developer = (meta?.developer || meta?.publisher || '').slice(0, 36);
+
+    // Platform-aligned front badges & gift pass defaults
+    state.editionBadge = platDefs.editionBadge;
+    state.frontCallout = platDefs.frontCallout;
+    state.giftBadgeText = platDefs.giftBadgeText;
+    if (!state.giftCode || /^X+(-X+)+$/.test(state.giftCode)) {
+      state.giftCode = platDefs.giftCode;
+    }
+
+    // Legal text with real publisher & release year
+    state.legalText = buildPlatformLegalText(platform.id, state.publisher, meta?.releaseYear);
+
+    // ESRB Rating & Descriptors
+    if (meta?.esrb?.rating && ESRB_RATINGS[meta.esrb.rating]) {
+      state.esrb = meta.esrb.rating;
+      state.esrbDescriptors =
+        meta.esrb.descriptors ||
+        (ESRB_RATINGS[meta.esrb.rating]?.defaultDescriptors || []).join(', ');
+      state.esrbInteract = meta.esrb.interact || '';
+    } else {
+      state.esrb = 'RP';
+      state.esrbDescriptors = (ESRB_RATINGS.RP.defaultDescriptors || []).join(', ');
+      state.esrbInteract = '';
+    }
+
+    // Back Cover Copy (never leave stale sample copy)
+    state.backHeadline = buildGameHeadline(title, subtitle, meta?.genres, platform);
+    state.backBlurb = (
+      meta?.shortDescription ||
+      `Experience ${game?.name || title} on ${platform.name}. Redeem your digital gift code to download and play.`
+    ).slice(0, 380);
+    state.features = buildGameFeatures(meta, platform);
+    state.screenshotCaptions = ['In-Game Action', 'Explore the World', 'Key Moments'];
+
+    // Platform-Specific Specs inferred from Steam categories / PC requirements
+    const cats = meta?.categories || [];
+    const hasLocalCoop = cats.some((c) => /shared\/split screen|local co-op|local multi/i.test(c));
+    const hasOnline = cats.some((c) => /online co-op|online pvp|multi-player|cross-platform/i.test(c));
+    const storageHint = meta?.pcRequirements?.min?.storage || meta?.pcRequirements?.rec?.storage || '';
+
+    // Steam specs
+    if (cats.length) {
+      const preferredOrder = [
+        'Single-player',
+        'Multi-player',
+        'Online Co-op',
+        'Shared/Split Screen Co-op',
+        'Full controller support',
+        'Steam Achievements',
+        'Steam Cloud',
+        'Steam Workshop',
+        'HDR available',
+        'Remote Play on TV'
+      ];
+      const matched = preferredOrder.filter((p) =>
+        cats.some((c) => c.toLowerCase() === p.toLowerCase())
+      );
+      const extras = cats.filter(
+        (c) => !matched.some((m) => m.toLowerCase() === c.toLowerCase())
+      );
+      state.steamFeatures = [...matched, ...extras].slice(0, 6);
+    }
+
+    if (meta?.pcRequirements?.min) {
+      const m = meta.pcRequirements.min;
+      state.sysReqMin = {
+        os: m.os || state.sysReqMin.os,
+        cpu: m.cpu || state.sysReqMin.cpu,
+        ram: m.ram || state.sysReqMin.ram,
+        gpu: m.gpu || state.sysReqMin.gpu,
+        storage: m.storage || state.sysReqMin.storage
+      };
+    }
+    if (meta?.pcRequirements?.rec) {
+      const r = meta.pcRequirements.rec;
+      state.sysReqRec = {
+        os: r.os || state.sysReqMin.os,
+        cpu: r.cpu || state.sysReqMin.cpu,
+        ram: r.ram || state.sysReqMin.ram,
+        gpu: r.gpu || state.sysReqMin.gpu,
+        storage: r.storage || state.sysReqMin.storage
+      };
+    }
+
+    // Switch 2 specs
+    state.switchPlayers = {
+      tv: hasLocalCoop ? '1–4' : '1',
+      tabletop: hasLocalCoop ? '1–4' : '1',
+      handheld: '1'
+    };
+    const swParts = ['Pro Controller Compatible', 'Save Data Cloud'];
+    if (hasOnline) swParts.push('Online Play');
+    if (storageHint) swParts.push(storageHint.replace(/\s*available space/i, '').trim());
+    state.switchSpecs = swParts.join('  •  ').slice(0, 95);
+
+    // Xbox specs
+    state.xboxSpecs = {
+      players: hasLocalCoop ? '1–2 Local' : 'Single Player',
+      online: hasOnline ? 'Online Multiplayer / Co-op' : 'Single Player / Cloud',
+      storage: storageHint ? storageHint.replace(/\s*available space/i, '').trim() : 'SSD Required',
+      audio: 'Spatial Audio / Dolby Atmos'
+    };
+
+    // Show/hide screenshots cleanly based on availability
+    const hasScreenshots = (assetsData?.screenshots || []).length > 0;
+    state.backVisibility.screenshots = hasScreenshots;
+    state.backVisibility.shot1 = hasScreenshots;
+    state.backVisibility.shot2 = (assetsData?.screenshots || []).length >= 2;
+    state.backVisibility.shot3 = (assetsData?.screenshots || []).length >= 3;
+
+    // Update Auto-Fill Summary Card in Step 2
+    const summary = el('game-autofill-summary');
+    if (summary) {
+      el('autofill-game-name').textContent =
+        meta?.releaseYear ? `${game.name} (${meta.releaseYear})` : game.name;
+      const srcMap = {
+        steam: 'Steam Store',
+        wikipedia: 'Wikipedia',
+        inferred: 'Franchise Match',
+        sgdb: 'SteamGridDB'
+      };
+      el('autofill-source-badge').textContent = srcMap[meta?.source] || 'Auto-Filled';
+      el('autofill-publisher').textContent = state.publisher || 'Not listed (editable in Step 4)';
+      el('autofill-esrb').textContent =
+        meta?.esrb?.rating ? `${state.esrb} — ${state.esrbDescriptors || 'Rated'}` : 'RP (editable in Step 4)';
+      el('autofill-art-counts').textContent =
+        `${assetsData.frontCovers.length} front • ${assetsData.backHeroes.length} back • ${assetsData.screenshots.length} shots`;
+      summary.hidden = false;
+    }
+
+    syncFormFromState();
+    scheduleRender();
+  }
+
+  async function autoApplyDefaultArtwork(assetsData, seqId) {
+    // Clear previous game's artwork cleanly
+    for (const slot of IMAGE_SLOTS) {
+      loadedImages[slot] = null;
+      state.images[slot] = null;
+      sgdbState.selectedAssetUrls[slot] = null;
+      updateUploadSlotUI(slot, null);
+    }
+
+    const jobs = [];
+    const queueSlot = (slot, item) => {
+      if (!item?.url) return;
+      jobs.push(
+        sgdbApiGet(`/api/sgdb/image?url=${encodeURIComponent(item.url)}`)
+          .then((data) => {
+            if (seqId !== selectionSeq) return;
+            sgdbState.selectedAssetUrls[slot] = item.url;
+            const label = `SGDB: ${sgdbState.selectedGame?.name || 'Art'} (${item.width}×${item.height})`;
+            return loadDataUrlIntoSlot(slot, data.dataUrl, label).then(() => {
+              if (seqId !== selectionSeq) return;
+              if (slot === 'frontArt') {
+                state.frontArtTransform.zoom = 1.0;
+                state.frontArtTransform.offsetX = 0;
+                state.frontArtTransform.offsetY = 0;
+                // SteamGridDB box grids already include official title art
+                state.showFrontTitle = false;
+                el('art-zoom').value = '1';
+                el('val-art-zoom').textContent = '100%';
+                el('chk-show-title').checked = false;
+              } else if (slot === 'backArt') {
+                state.backVisibility.backArt = true;
+              }
+            });
+          })
+          .catch(() => {
+            // Non-blocking: user can still pick another image in Step 3
+          })
+      );
+    };
+
+    queueSlot('frontArt', assetsData.frontCovers?.[0]);
+    queueSlot('backArt', assetsData.backHeroes?.[0]);
+    queueSlot('screen1', assetsData.screenshots?.[0]);
+    queueSlot('screen2', assetsData.screenshots?.[1]);
+    queueSlot('screen3', assetsData.screenshots?.[2]);
+
+    await Promise.all(jobs);
+    if (seqId !== selectionSeq) return;
+    syncVisibilityControlsUI();
+    renderAllSgdbGalleries();
+    scheduleRender();
+  }
+
   async function searchSgdbGames(term) {
     const q = String(term || '').trim();
     if (!q) return;
@@ -643,93 +1047,103 @@
       renderSgdbGamesList();
 
       if (sgdbState.games.length === 0) {
-        setSgdbStatus(`No games found matching "${q}".`);
-        el('sgdb-gallery').innerHTML =
-          '<div class="sgdb-empty">No matching games found. Try a broader title keyword.</div>';
+        setSgdbStatus(`No games found matching "${q}". Try a shorter title.`);
       } else {
-        setSgdbStatus(`Found ${sgdbState.games.length} matching titles — loading #1 match...`);
-        await selectSgdbGame(sgdbState.games[0]);
+        setSgdbStatus(`Found ${sgdbState.games.length} matches — click a game to auto-fill your cover.`);
       }
     } catch (err) {
       setSgdbStatus(err.message);
-      el('sgdb-gallery').innerHTML = '';
-      const empty = document.createElement('div');
-      empty.className = 'sgdb-empty';
-      empty.textContent = err.message;
-      el('sgdb-gallery').appendChild(empty);
     }
   }
 
   function renderSgdbGamesList() {
-    const strip = el('sgdb-games-list');
-    strip.innerHTML = '';
-    for (const g of sgdbState.games) {
+    const list = el('sgdb-games-list');
+    if (!list) return;
+    list.innerHTML = '';
+
+    for (const g of sgdbState.games.slice(0, 12)) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `sgdb-game-chip${sgdbState.selectedGame?.id === g.id ? ' is-selected' : ''}`;
+      const isSelected = sgdbState.selectedGame?.id === g.id;
+      btn.className = `sgdb-game-row${isSelected ? ' is-selected' : ''}`;
       btn.setAttribute('role', 'option');
-      btn.setAttribute('aria-selected', sgdbState.selectedGame?.id === g.id ? 'true' : 'false');
+      btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
 
       const nameSpan = document.createElement('span');
+      nameSpan.className = 'sgdb-game-row-title';
       nameSpan.textContent = g.name;
       btn.appendChild(nameSpan);
 
+      const metaSpan = document.createElement('span');
+      metaSpan.className = 'sgdb-game-row-year';
       if (g.release_date) {
         const year = new Date(Number(g.release_date) * 1000).getUTCFullYear();
-        if (year > 1970 && year < 2100) {
-          const yrSpan = document.createElement('span');
-          yrSpan.className = 'sgdb-game-year';
-          yrSpan.textContent = `(${year})`;
-          btn.appendChild(yrSpan);
-        }
+        if (year > 1970 && year < 2100) metaSpan.textContent = String(year);
       }
+      if (isSelected) {
+        metaSpan.textContent = metaSpan.textContent ? `${metaSpan.textContent} • Selected` : 'Selected';
+      }
+      btn.appendChild(metaSpan);
 
       btn.addEventListener('click', () => {
         selectSgdbGame(g);
       });
-      strip.appendChild(btn);
+      list.appendChild(btn);
     }
   }
 
   async function selectSgdbGame(game) {
+    const mySeq = ++selectionSeq;
     sgdbState.selectedGame = game;
     renderSgdbGamesList();
 
-    // Auto-apply Game Title & Subtitle if checkbox is enabled
-    if (el('sgdb-sync-title').checked && game?.name) {
-      const { title, subtitle } = splitGameTitle(game.name);
-      state.title = title;
-      state.subtitle = subtitle;
-      el('game-title').value = title;
-      el('game-subtitle').value = subtitle;
-      scheduleRender();
-    }
-
-    el('sgdb-gallery').innerHTML =
-      '<div class="sgdb-empty">Loading Front Covers, Back Heroes, Logos &amp; Screenshots...</div>';
-    setSgdbStatus(`Loading artwork for ${game.name}...`);
+    setSgdbStatus(`Loading metadata & artwork for ${game.name}...`);
 
     try {
       const data = await sgdbApiGet(`/api/sgdb/assets?gameId=${encodeURIComponent(game.id)}`);
+      if (mySeq !== selectionSeq) return;
+
       sgdbState.assets.frontCovers = data.frontCovers || [];
       sgdbState.assets.backHeroes = data.backHeroes || [];
       sgdbState.assets.logos = data.logos || [];
       sgdbState.assets.screenshots = data.screenshots || [];
+      sgdbState.gameMeta = data.gameMeta || null;
       sgdbState.steamMeta = data.steamMeta || null;
 
-      el('cnt-frontCovers').textContent = String(sgdbState.assets.frontCovers.length);
-      el('cnt-backHeroes').textContent = String(sgdbState.assets.backHeroes.length);
-      el('cnt-logos').textContent = String(sgdbState.assets.logos.length);
-      el('cnt-screenshots').textContent = String(sgdbState.assets.screenshots.length);
+      updateArtworkTabCounts();
 
-      el('btn-import-steam-meta').hidden = !sgdbState.steamMeta?.shortDescription;
+      // Auto-default all game metadata immediately
+      applyGameMetadataToState(game, sgdbState.gameMeta, sgdbState.assets);
 
-      renderSgdbGallery();
-      setSgdbStatus(
-        `Loaded ${game.name}: ${sgdbState.assets.frontCovers.length} front covers, ${sgdbState.assets.backHeroes.length} back heroes, ${sgdbState.assets.logos.length} logos.`
-      );
+      const expandBtn = el('btn-expand-gallery');
+      if (expandBtn) expandBtn.hidden = false;
+      const artSub = el('artwork-subtitle');
+      if (artSub) artSub.textContent = `Swapping artwork for ${game.name}.`;
+      const modalSub = el('sgdb-modal-sub');
+      if (modalSub) modalSub.textContent = `Showing all SteamGridDB assets for ${game.name}.`;
+
+      setSgdbStatus(`Applying best-fit artwork for ${game.name}...`);
+      await autoApplyDefaultArtwork(sgdbState.assets, mySeq);
+      if (mySeq !== selectionSeq) return;
+
+      setSgdbStatus(`Ready! Auto-filled ${game.name} — review artwork in Step 3 or download PDF.`);
+      showToast(`Auto-filled cover defaults for ${game.name}`);
+      setActiveStep(activeStep); // Refresh step completion checkmarks
     } catch (err) {
+      if (mySeq !== selectionSeq) return;
       setSgdbStatus(err.message);
+    }
+  }
+
+  function updateArtworkTabCounts() {
+    const tabs = ['frontCovers', 'backHeroes', 'logos', 'screenshots'];
+    for (const t of tabs) {
+      const countStr = String((sgdbState.assets[t] || []).length);
+      const primary = el(`cnt-${t}`);
+      if (primary) primary.textContent = countStr;
+      document.querySelectorAll(`[data-cnt-mirror="${t}"]`).forEach((node) => {
+        node.textContent = countStr;
+      });
     }
   }
 
@@ -740,11 +1154,19 @@
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-    renderSgdbGallery();
+    renderAllSgdbGalleries();
   }
 
-  function renderSgdbGallery() {
-    const gallery = el('sgdb-gallery');
+  function renderAllSgdbGalleries() {
+    renderSgdbGalleryInto(el('sgdb-gallery'), true);
+    const dialog = el('sgdb-dialog');
+    if (dialog && dialog.open) {
+      renderSgdbGalleryInto(el('sgdb-modal-gallery'), false);
+    }
+  }
+
+  function renderSgdbGalleryInto(gallery, isInline) {
+    if (!gallery) return;
     const tab = sgdbState.activeTab;
     const list = sgdbState.assets[tab] || [];
 
@@ -755,19 +1177,39 @@
 
     if (!sgdbState.selectedGame) {
       gallery.innerHTML =
-        '<div class="sgdb-empty">Search for a game title above to browse Front Cover Grids, Back Cover Heroes, Transparent Logos, and Screenshots.</div>';
+        '<div class="sgdb-empty">Search and select a game in Step 2 to browse Front Covers, Back Heroes, Logos, and Screenshots — or upload local images below.</div>';
       return;
     }
 
     if (list.length === 0) {
       gallery.innerHTML =
-        '<div class="sgdb-empty">No artwork found in this category for this game. Try another tab above.</div>';
+        '<div class="sgdb-empty">No artwork found in this category for this game. Try another tab or upload a local file below.</div>';
       return;
     }
 
+    const defaultSlotForTab =
+      tab === 'frontCovers'
+        ? 'frontArt'
+        : tab === 'backHeroes'
+        ? 'backArt'
+        : tab === 'logos'
+        ? 'titleLogo'
+        : null;
+
     for (const item of list) {
+      const isActiveCard =
+        (defaultSlotForTab && sgdbState.selectedAssetUrls[defaultSlotForTab] === item.url) ||
+        (tab === 'screenshots' &&
+          [
+            sgdbState.selectedAssetUrls.screen1,
+            sgdbState.selectedAssetUrls.screen2,
+            sgdbState.selectedAssetUrls.screen3
+          ].includes(item.url));
+
       const card = document.createElement('article');
-      card.className = `sgdb-card${isWide ? ' is-wide' : ''}${isLogo ? ' is-logo' : ''}`;
+      card.className = `sgdb-card${isWide ? ' is-wide' : ''}${isLogo ? ' is-logo' : ''}${
+        isActiveCard ? ' is-selected-art' : ''
+      }`;
 
       const thumbWrap = document.createElement('div');
       thumbWrap.className = 'sgdb-thumb-wrap';
@@ -780,6 +1222,13 @@
       img.height = item.height || 450;
       thumbWrap.appendChild(img);
 
+      if (isActiveCard) {
+        const badge = document.createElement('span');
+        badge.className = 'sgdb-active-pill';
+        badge.textContent = 'Active';
+        thumbWrap.appendChild(badge);
+      }
+
       if (item.width && item.height) {
         const dim = document.createElement('span');
         dim.className = 'sgdb-dim-pill';
@@ -787,22 +1236,58 @@
         thumbWrap.appendChild(dim);
       }
 
-      const meta = document.createElement('div');
-      meta.className = 'sgdb-card-meta';
-      meta.textContent = `By ${item.author}${item.style ? ` • ${item.style}` : ''}`;
+      // Single-click thumbnail directly applies for Front / Back / Logo
+      if (defaultSlotForTab) {
+        thumbWrap.classList.add('is-clickable');
+        thumbWrap.title = `Click to use as ${tab === 'frontCovers' ? 'Front Cover' : tab === 'backHeroes' ? 'Back Art' : 'Title Logo'}`;
+        thumbWrap.addEventListener('click', () => {
+          const primaryBtn = card.querySelector('.sgdb-apply-btn.is-primary-slot');
+          applySgdbAssetToSlot(item, defaultSlotForTab, primaryBtn);
+        });
+      }
 
       const actions = document.createElement('div');
       actions.className = 'sgdb-card-actions';
 
-      const actionDefs = isLogo
-        ? [{ slot: 'titleLogo', label: 'Use as Front Title Logo', primary: true }]
-        : [
-            { slot: 'frontArt', label: 'Front', primary: tab === 'frontCovers' },
-            { slot: 'backArt', label: 'Back Art', primary: tab === 'backHeroes' },
-            { slot: 'screen1', label: 'Shot 1', primary: tab === 'screenshots' },
-            { slot: 'screen2', label: 'Shot 2', primary: false },
-            { slot: 'screen3', label: 'Shot 3', primary: false }
-          ];
+      let actionDefs;
+      if (tab === 'frontCovers') {
+        actionDefs = isInline
+          ? [
+              { slot: 'frontArt', label: isActiveCard ? '✓ Front' : 'Use Front', primary: true },
+              { slot: 'backArt', label: 'Back', primary: false }
+            ]
+          : [
+              { slot: 'frontArt', label: 'Use Front', primary: true },
+              { slot: 'backArt', label: 'Back', primary: false }
+            ];
+      } else if (tab === 'backHeroes') {
+        actionDefs = [
+          { slot: 'backArt', label: isActiveCard ? '✓ Back' : 'Use Back', primary: true },
+          { slot: 'frontArt', label: 'Front', primary: false }
+        ];
+      } else if (tab === 'logos') {
+        actionDefs = [
+          { slot: 'titleLogo', label: isActiveCard ? '✓ Logo Active' : 'Use Title Logo', primary: true }
+        ];
+      } else {
+        actionDefs = [
+          {
+            slot: 'screen1',
+            label: sgdbState.selectedAssetUrls.screen1 === item.url ? '✓ Shot 1' : 'Shot 1',
+            primary: true
+          },
+          {
+            slot: 'screen2',
+            label: sgdbState.selectedAssetUrls.screen2 === item.url ? '✓ Shot 2' : 'Shot 2',
+            primary: false
+          },
+          {
+            slot: 'screen3',
+            label: sgdbState.selectedAssetUrls.screen3 === item.url ? '✓ Shot 3' : 'Shot 3',
+            primary: false
+          }
+        ];
+      }
 
       for (const act of actionDefs) {
         const btn = document.createElement('button');
@@ -816,30 +1301,36 @@
       }
 
       card.appendChild(thumbWrap);
-      card.appendChild(meta);
       card.appendChild(actions);
       gallery.appendChild(card);
     }
   }
 
   async function applySgdbAssetToSlot(item, slot, buttonEl) {
-    const origText = buttonEl.textContent;
-    buttonEl.disabled = true;
-    buttonEl.textContent = 'Loading...';
-    setSgdbStatus(`Downloading full-resolution ${item.width}×${item.height} asset for ${slot}...`);
+    const origText = buttonEl ? buttonEl.textContent : '';
+    if (buttonEl) {
+      buttonEl.disabled = true;
+      buttonEl.textContent = 'Loading...';
+    }
+    setSgdbStatus(`Downloading ${item.width}×${item.height} artwork...`);
 
     try {
       const data = await sgdbApiGet(`/api/sgdb/image?url=${encodeURIComponent(item.url)}`);
       const label = `SGDB: ${sgdbState.selectedGame?.name || 'Art'} (${item.width}×${item.height})`;
+      sgdbState.selectedAssetUrls[slot] = item.url;
       await loadDataUrlIntoSlot(slot, data.dataUrl, label);
 
-      // Reset pan/zoom when choosing new front art; ensure assigned back/screenshot slots are visible
       if (slot === 'frontArt') {
         state.frontArtTransform.zoom = 1.0;
         state.frontArtTransform.offsetX = 0;
         state.frontArtTransform.offsetY = 0;
+        state.showFrontTitle = false;
         el('art-zoom').value = '1';
         el('val-art-zoom').textContent = '100%';
+        el('chk-show-title').checked = false;
+      } else if (slot === 'titleLogo') {
+        state.showFrontTitle = true;
+        el('chk-show-title').checked = true;
       } else if (slot === 'backArt') {
         state.backVisibility.backArt = true;
         syncVisibilityControlsUI();
@@ -850,39 +1341,23 @@
         syncVisibilityControlsUI();
       }
 
-      buttonEl.textContent = '✓ Applied';
-      setSgdbStatus(`✓ Applied ${sgdbState.selectedGame?.name || ''} artwork to ${slot}!`);
-      setTimeout(() => {
+      scheduleRender();
+      renderAllSgdbGalleries();
+      setSgdbStatus(`Applied artwork to ${slot}.`);
+    } catch (err) {
+      if (buttonEl) {
         buttonEl.textContent = origText;
         buttonEl.disabled = false;
-      }, 1100);
-    } catch (err) {
-      buttonEl.textContent = origText;
-      buttonEl.disabled = false;
+      }
       setSgdbStatus(`Error: ${err.message}`);
     }
-  }
-
-  function openSgdbModal(initialTab = 'frontCovers') {
-    const dialog = el('sgdb-dialog');
-    setActiveSgdbTab(initialTab);
-    checkSgdbProxyStatus();
-    renderSgdbFooterSlotPills();
-
-    const searchInput = el('sgdb-search-input');
-    // Pre-populate search input with current title if user hasn't searched yet
-    if (!searchInput.value && state.title && state.title !== 'ASTRAL RIDERS') {
-      searchInput.value = state.title;
-    }
-
-    dialog.showModal();
-    searchInput.focus();
   }
 
   /**
    * Safari / cross-browser fallback for `<dialog closedby="any">` light-dismiss.
    */
   function attachDialogLightDismissFallback(dialog) {
+    if (!dialog) return;
     if (!('closedBy' in HTMLDialogElement.prototype)) {
       dialog.addEventListener('click', (event) => {
         if (event.target !== dialog) return;
@@ -897,12 +1372,26 @@
     }
   }
 
+  /* ==================== Event Bindings ==================== */
+
   function bindEvents() {
     el('cover-form').addEventListener('submit', (e) => {
       e.preventDefault();
       exportPrintablePdf();
     });
 
+    // Stepper navigation buttons
+    document.querySelectorAll('.step-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setActiveStep(btn.dataset.step));
+    });
+    el('btn-next-game')?.addEventListener('click', () => setActiveStep('game'));
+    el('btn-back-platform')?.addEventListener('click', () => setActiveStep('platform'));
+    el('btn-next-artwork')?.addEventListener('click', () => setActiveStep('artwork'));
+    el('btn-back-game')?.addEventListener('click', () => setActiveStep('game'));
+    el('btn-next-details')?.addEventListener('click', () => setActiveStep('details'));
+    el('btn-back-artwork')?.addEventListener('click', () => setActiveStep('artwork'));
+
+    // Topbar actions
     el('btn-download-pdf').addEventListener('click', exportPrintablePdf);
     el('btn-export-json').addEventListener('click', exportProjectJson);
 
@@ -919,6 +1408,7 @@
           const parsed = JSON.parse(String(reader.result));
           applyFullStateObject(parsed.state ? parsed.state : parsed);
           showToast(`Loaded project config: ${file.name}`);
+          setActiveStep('details');
         } catch (err) {
           showToast(`Could not parse JSON config: ${err.message}`, true);
         }
@@ -937,11 +1427,12 @@
       printDialog.showModal();
     });
 
-    el('btn-open-sgdb').addEventListener('click', () => openSgdbModal('frontCovers'));
-    el('btn-open-sgdb-inline').addEventListener('click', () => openSgdbModal('frontCovers'));
-    el('btn-open-sgdb-back').addEventListener('click', () => openSgdbModal('backHeroes'));
-    el('btn-close-sgdb').addEventListener('click', () => sgdbDialog.close());
-    el('btn-done-sgdb').addEventListener('click', () => sgdbDialog.close());
+    el('btn-expand-gallery')?.addEventListener('click', () => {
+      sgdbDialog.showModal();
+      renderSgdbGalleryInto(el('sgdb-modal-gallery'), false);
+    });
+    el('btn-close-sgdb')?.addEventListener('click', () => sgdbDialog.close());
+    el('btn-done-sgdb')?.addEventListener('click', () => sgdbDialog.close());
 
     // SteamGridDB API Key controls
     const keyInput = el('sgdb-api-key');
@@ -959,19 +1450,26 @@
       saveSgdbKey(keyInput.value);
       if (getSavedSgdbKey() || sgdbState.hasServerKey) {
         el('sgdb-key-details').open = false;
-        setSgdbStatus('✓ API key saved locally in browser.');
+        setSgdbStatus('API key saved locally in browser.');
         if (el('sgdb-search-input').value.trim()) {
           searchSgdbGames(el('sgdb-search-input').value.trim());
         }
       }
     });
 
-    // SteamGridDB Search Form & Debounced Typing
+    // Inline SteamGridDB Search (Enter key + button + debounced typing)
     let searchDebounce = null;
-    el('sgdb-search-form').addEventListener('submit', (e) => {
-      e.preventDefault();
+    el('btn-sgdb-search').addEventListener('click', () => {
       clearTimeout(searchDebounce);
       searchSgdbGames(el('sgdb-search-input').value);
+    });
+
+    el('sgdb-search-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(searchDebounce);
+        searchSgdbGames(el('sgdb-search-input').value);
+      }
     });
 
     el('sgdb-search-input').addEventListener('input', (e) => {
@@ -980,74 +1478,46 @@
       if (val.length >= 3) {
         searchDebounce = setTimeout(() => {
           searchSgdbGames(val);
-        }, 380);
+        }, 420);
       }
     });
 
-    const sgdbTabs = Array.from(document.querySelectorAll('.sgdb-tab'));
-    sgdbTabs.forEach((tab, idx) => {
-      tab.addEventListener('click', () => {
-        setActiveSgdbTab(tab.dataset.sgdbTab);
+    // Artwork Category Tabs (both inline and expanded modal stay synced)
+    document.querySelectorAll('.sgdb-tabs').forEach((tablist) => {
+      const tabs = Array.from(tablist.querySelectorAll('.sgdb-tab'));
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => {
+          setActiveSgdbTab(tab.dataset.sgdbTab);
+        });
+        tab.addEventListener('keydown', (e) => {
+          let nextIdx = -1;
+          if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = tabs.length - 1;
+          if (nextIdx !== -1) {
+            e.preventDefault();
+            tabs[nextIdx].focus();
+            setActiveSgdbTab(tabs[nextIdx].dataset.sgdbTab);
+          }
+        });
       });
-      tab.addEventListener('keydown', (e) => {
-        let nextIdx = -1;
-        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % sgdbTabs.length;
-        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + sgdbTabs.length) % sgdbTabs.length;
-        else if (e.key === 'Home') nextIdx = 0;
-        else if (e.key === 'End') nextIdx = sgdbTabs.length - 1;
-        if (nextIdx !== -1) {
-          e.preventDefault();
-          sgdbTabs[nextIdx].focus();
-          setActiveSgdbTab(sgdbTabs[nextIdx].dataset.sgdbTab);
-        }
-      });
     });
 
-    el('btn-import-steam-meta').addEventListener('click', () => {
-      const meta = sgdbState.steamMeta;
-      if (!meta) return;
-      if (meta.shortDescription) {
-        state.backBlurb = meta.shortDescription;
-        el('back-blurb').value = meta.shortDescription;
-      }
-      if (meta.publishers?.[0]) {
-        state.publisher = meta.publishers[0];
-        el('publisher').value = meta.publishers[0];
-      }
-      scheduleRender();
-      setSgdbStatus('✓ Imported Steam description & publisher onto cover!');
-    });
-
-    // Template Preset Picker
+    // Sample Template Preset Picker (Step 1)
     el('preset-select').addEventListener('change', (e) => {
+      sgdbState.selectedGame = null;
+      const summary = el('game-autofill-summary');
+      if (summary) summary.hidden = true;
       const next = createDefaultState(e.target.value);
       applyFullStateObject(next);
     });
 
-    // Platform Radio Cards
+    // Platform Radio Cards (Step 1)
     document.querySelectorAll('input[name="platform"]').forEach((radio) => {
       radio.addEventListener('change', () => {
         if (!radio.checked) return;
-        const prevPlat = PLATFORMS[state.platform];
-        const nextPlat = PLATFORMS[radio.value];
-        state.platform = nextPlat.id;
-
-        if (state.sheetSize === 'letter' && nextPlat.widthMm > 260) {
-          state.sheetSize = 'a4';
-          el('sheet-size').value = 'a4';
-        } else if (nextPlat.id === 'switch2' && state.sheetSize === 'a4') {
-          state.sheetSize = 'letter';
-          el('sheet-size').value = 'letter';
-        }
-
-        if (!state.legalText || state.legalText === prevPlat.legalDefault) {
-          state.legalText = nextPlat.legalDefault;
-          el('legal-text').value = state.legalText;
-        }
-
-        populateSpineStyleOptions(nextPlat.id, nextPlat.defaultSpineStyle);
-        syncPlatformSpecPanes(nextPlat.id);
-        scheduleRender();
+        applyPlatformChange(radio.value);
       });
     });
 
@@ -1067,7 +1537,9 @@
     });
 
     const bindInput = (id, setter) => {
-      el(id).addEventListener('input', (e) => {
+      const node = el(id);
+      if (!node) return;
+      node.addEventListener('input', (e) => {
         setter(e.target.value);
         scheduleRender();
       });
@@ -1203,7 +1675,7 @@
     bindInput('barcode-digits', (v) => (state.barcodeDigits = v));
     bindInput('legal-text', (v) => (state.legalText = v));
 
-    // Upload file pickers & drag-and-drop (all 6 slots including backArt)
+    // Upload file pickers & drag-and-drop (all 6 slots)
     IMAGE_SLOTS.forEach((slot) => {
       const input = el(`file-${slot}`);
       const slotWrap = document.querySelector(`.upload-slot[data-slot="${slot}"]`);
@@ -1218,6 +1690,7 @@
 
       clearBtn.addEventListener('click', () => {
         loadDataUrlIntoSlot(slot, null);
+        renderAllSgdbGalleries();
       });
 
       slotWrap.addEventListener('dragover', (e) => {
@@ -1237,7 +1710,7 @@
       });
     });
 
-    // Back Cover Element Visibility Toggles (Tabs 4, 5, 6)
+    // Back Cover Element Visibility Toggles
     document.querySelectorAll('input[data-vis-key]').forEach((chk) => {
       chk.addEventListener('change', () => {
         const key = chk.dataset.visKey;
@@ -1257,7 +1730,6 @@
 
     el('btn-back-hide-all').addEventListener('click', () => {
       Object.keys(Specs.DEFAULT_BACK_VISIBILITY).forEach((k) => {
-        // Keep Back Key Art backdrop visible so full-bleed art shines when overlays are hidden
         state.backVisibility[k] = k === 'backArt';
       });
       syncVisibilityControlsUI();
@@ -1282,7 +1754,7 @@
       saveAiCredentials(aiKeyInput.value, aiProviderSelect.value);
       if (getSavedAiKey() || aiState.hasServerKey) {
         el('ai-key-details').open = false;
-        setAiStatus('✓ AI API key saved locally in browser.', false);
+        setAiStatus('AI API key saved locally in browser.', false);
       }
     });
 
@@ -1398,11 +1870,11 @@
       const p = getSavedAiProvider();
       const label =
         p === 'openai' || (p === 'auto' && localKey.startsWith('sk-')) ? 'OpenAI' : 'Gemini';
-      badge.textContent = `✓ ${label} Ready`;
+      badge.textContent = `${label} Ready`;
       badge.className = 'sgdb-key-badge is-ready';
     } else if (aiState.hasServerKey) {
       const label = aiState.serverProvider === 'openai' ? 'OpenAI' : 'Gemini';
-      badge.textContent = `✓ ${label} (.env)`;
+      badge.textContent = `${label} (.env)`;
       badge.className = 'sgdb-key-badge is-ready';
     } else {
       badge.textContent = 'API Key Needed';
@@ -1440,7 +1912,7 @@
     const btn = el('btn-ai-generate');
     const title = String(state.title || '').trim();
     if (!title) {
-      setAiStatus('Enter a Game Title in Front Cover first.', true);
+      setAiStatus('Select a game in Step 2 or enter a Game Title first.', true);
       el('game-title').focus();
       return;
     }
@@ -1467,7 +1939,8 @@
             subtitle: state.subtitle || '',
             platform: state.platform,
             publisher: state.publisher || '',
-            existingBlurb: sgdbState.steamMeta?.shortDescription || '',
+            existingBlurb:
+              sgdbState.gameMeta?.shortDescription || sgdbState.steamMeta?.shortDescription || '',
             tone: el('ai-tone').value || 'retail'
           })
         });
@@ -1485,7 +1958,6 @@
         throw new Error(data.error || `AI request failed (${res.status})`);
       }
 
-      // Save undo snapshot before overwriting
       aiState.lastCopySnapshot = {
         backHeadline: state.backHeadline,
         backBlurb: state.backBlurb,
@@ -1507,7 +1979,6 @@
         state.screenshotCaptions = copy.screenshotCaptions.slice(0, 3);
       }
 
-      // Ensure headline, blurb, and features are visible on the back cover
       state.backVisibility.headline = true;
       state.backVisibility.blurb = true;
       state.backVisibility.features = true;
@@ -1519,7 +1990,7 @@
       scheduleRender();
       el('btn-ai-undo').hidden = false;
       setAiStatus(
-        `✓ Generated box copy via ${data.provider === 'openai' ? 'OpenAI' : 'Gemini'} (${data.model}).`,
+        `Generated box copy via ${data.provider === 'openai' ? 'OpenAI' : 'Gemini'} (${data.model}).`,
         false
       );
     } catch (err) {
@@ -1534,6 +2005,8 @@
   syncFormFromState();
   bindEvents();
   updateSgdbKeyStatusUI();
+  checkSgdbProxyStatus();
   checkAiServerStatus();
+  setActiveStep('platform');
   renderNow();
 })();
