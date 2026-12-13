@@ -111,7 +111,23 @@
     }
 
     updateTelemetryUI(geom);
+    updatePanControlsUI();
     renderSgdbFooterSlotPills();
+  }
+
+  function updatePanControlsUI() {
+    const canPan = Boolean(loadedImages.frontArt) && (activeView === 'full' || activeView === 'front');
+    const isPanned =
+      Math.abs(Number(state.frontArtTransform?.offsetX) || 0) > 0.5 ||
+      Math.abs(Number(state.frontArtTransform?.offsetY) || 0) > 0.5;
+
+    previewCanvas.classList.toggle('is-pannable', canPan);
+
+    const hint = el('pan-hint');
+    if (hint) hint.hidden = !canPan || isPanned;
+
+    const resetBtn = el('btn-reset-pan');
+    if (resetBtn) resetBtn.hidden = !canPan || !isPanned;
   }
 
   function updateTelemetryUI(geom) {
@@ -138,10 +154,8 @@
     const marksFieldset = el('print-marks-fieldset');
     if (state.sheetSize === 'trim') {
       marksFieldset.setAttribute('inert', '');
-      marksFieldset.style.opacity = '0.45';
     } else {
       marksFieldset.removeAttribute('inert');
-      marksFieldset.style.opacity = '1';
     }
   }
 
@@ -316,6 +330,7 @@
         loadedImages[slot] = null;
         updateUploadSlotUI(slot, null);
         scheduleRender();
+        showToast('Could not read that image file. Try a PNG, JPEG, or WebP image.', true);
         resolve();
       };
       img.src = dataUrl;
@@ -347,7 +362,11 @@
   }
 
   function handleImageFile(slot, file) {
-    if (!file || !file.type.startsWith('image/')) return;
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('Unsupported file type. Drop a PNG, JPEG, or WebP image.', true);
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       loadDataUrlIntoSlot(slot, String(reader.result), file.name);
@@ -398,9 +417,10 @@
     renderNow();
   }
 
-  function showToast(message) {
+  function showToast(message, isError = false) {
     const toast = el('export-toast');
     toast.textContent = message;
+    toast.classList.toggle('is-error', isError);
     toast.hidden = false;
     clearTimeout(showToast._timer);
     showToast._timer = setTimeout(() => {
@@ -410,7 +430,10 @@
 
   function exportPrintablePdf() {
     const btn = el('btn-download-pdf');
+    const labelSpan = btn.querySelector('span');
+    const origLabel = labelSpan ? labelSpan.textContent : btn.textContent;
     btn.disabled = true;
+    if (labelSpan) labelSpan.textContent = 'Generating PDF...';
 
     try {
       const exportCanvas = document.createElement('canvas');
@@ -455,10 +478,13 @@
       setTimeout(() => URL.revokeObjectURL(url), 10000);
 
       showToast(
-        `✓ Downloaded ${filename} — Verified ${report.trimWidthMm} × ${report.trimHeightMm} mm @ 300 DPI (100% Scale)`
+        `Downloaded ${filename} — Verified ${report.trimWidthMm} × ${report.trimHeightMm} mm @ 300 DPI (100% Scale)`
       );
+    } catch (err) {
+      showToast(`PDF export failed: ${err.message}`, true);
     } finally {
       btn.disabled = false;
+      if (labelSpan) labelSpan.textContent = origLabel;
     }
   }
 
@@ -892,9 +918,9 @@
         try {
           const parsed = JSON.parse(String(reader.result));
           applyFullStateObject(parsed.state ? parsed.state : parsed);
-          showToast(`✓ Loaded project config: ${file.name}`);
+          showToast(`Loaded project config: ${file.name}`);
         } catch (err) {
-          alert(`Could not parse JSON config: ${err.message}`);
+          showToast(`Could not parse JSON config: ${err.message}`, true);
         }
       };
       reader.readAsText(file);
@@ -958,9 +984,22 @@
       }
     });
 
-    document.querySelectorAll('.sgdb-tab').forEach((tab) => {
+    const sgdbTabs = Array.from(document.querySelectorAll('.sgdb-tab'));
+    sgdbTabs.forEach((tab, idx) => {
       tab.addEventListener('click', () => {
         setActiveSgdbTab(tab.dataset.sgdbTab);
+      });
+      tab.addEventListener('keydown', (e) => {
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % sgdbTabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + sgdbTabs.length) % sgdbTabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = sgdbTabs.length - 1;
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          sgdbTabs[nextIdx].focus();
+          setActiveSgdbTab(sgdbTabs[nextIdx].dataset.sgdbTab);
+        }
       });
     });
 
@@ -1185,8 +1224,10 @@
         e.preventDefault();
         slotWrap.classList.add('is-dragover');
       });
-      slotWrap.addEventListener('dragleave', () => {
-        slotWrap.classList.remove('is-dragover');
+      slotWrap.addEventListener('dragleave', (e) => {
+        if (!slotWrap.contains(e.relatedTarget)) {
+          slotWrap.classList.remove('is-dragover');
+        }
       });
       slotWrap.addEventListener('drop', (e) => {
         e.preventDefault();
@@ -1263,11 +1304,21 @@
     // Camera View Tabs & Guides Overlay
     document.querySelectorAll('.view-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
-        document.querySelectorAll('.view-tab').forEach((t) => t.classList.remove('is-active'));
+        document.querySelectorAll('.view-tab').forEach((t) => {
+          t.classList.remove('is-active');
+          t.setAttribute('aria-pressed', 'false');
+        });
         tab.classList.add('is-active');
+        tab.setAttribute('aria-pressed', 'true');
         activeView = tab.dataset.view || 'full';
         scheduleRender();
       });
+    });
+
+    el('btn-reset-pan')?.addEventListener('click', () => {
+      state.frontArtTransform.offsetX = 0;
+      state.frontArtTransform.offsetY = 0;
+      scheduleRender();
     });
 
     el('toggle-studio-guides').addEventListener('change', (e) => {
@@ -1280,7 +1331,7 @@
     let lastX = 0;
     let lastY = 0;
     previewCanvas.addEventListener('pointerdown', (e) => {
-      if (!loadedImages.frontArt) return;
+      if (!loadedImages.frontArt || (activeView !== 'full' && activeView !== 'front')) return;
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -1302,9 +1353,12 @@
       );
       scheduleRender();
     });
-    previewCanvas.addEventListener('pointerup', () => {
+    const endDrag = () => {
       dragging = false;
-    });
+    };
+    previewCanvas.addEventListener('pointerup', endDrag);
+    previewCanvas.addEventListener('pointercancel', endDrag);
+    previewCanvas.addEventListener('lostpointercapture', endDrag);
   }
 
   /* ==================== AI Box Copywriter ==================== */
@@ -1386,7 +1440,7 @@
     const btn = el('btn-ai-generate');
     const title = String(state.title || '').trim();
     if (!title) {
-      setAiStatus('Enter a Game Title in Section 2 first.', true);
+      setAiStatus('Enter a Game Title in Front Cover first.', true);
       el('game-title').focus();
       return;
     }

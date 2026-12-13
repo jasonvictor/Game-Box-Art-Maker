@@ -31,14 +31,19 @@
       </div>
 
       <button type="button" id="btn-open-sgdb" class="btn btn-sgdb">
-        Search SteamGridDB
+        <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+        <span>Search SteamGridDB</span>
       </button>
-      <button type="button" id="btn-import-json" class="btn btn-secondary">Load JSON</button>
-      <input type="file" id="input-import-json" accept=".json,application/json" class="visually-hidden">
-      <button type="button" id="btn-export-json" class="btn btn-secondary">Save JSON</button>
-      <button type="button" id="btn-print-help" class="btn btn-ghost">Print &amp; Fold Guide</button>
+      <div class="topbar-group">
+        <button type="button" id="btn-import-json" class="btn btn-secondary">Load JSON</button>
+        <input type="file" id="input-import-json" accept=".json,application/json" class="visually-hidden">
+        <button type="button" id="btn-export-json" class="btn btn-secondary">Save JSON</button>
+        <button type="button" id="btn-print-help" class="btn btn-ghost">Print &amp; Fold Guide</button>
+      </div>
+      <span class="topbar-divider" aria-hidden="true"></span>
       <button type="button" id="btn-download-pdf" class="btn btn-primary">
-        Download 100%-Scale PDF
+        <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M2.5 12.5h11"/></svg>
+        <span>Download 100%-Scale PDF</span>
       </button>
     </div>
   </header>
@@ -50,7 +55,7 @@
 
         <!-- Section 1: Platform & Print Sheet -->
         <details class="inspector-section" open>
-          <summary>1. Platform &amp; Printable PDF Sheet</summary>
+          <summary>Platform &amp; Printable PDF Sheet</summary>
           <div class="section-body">
             <fieldset class="radio-card-group">
               <legend>Target Physical Case (300 DPI Exact Dimensions)</legend>
@@ -121,7 +126,7 @@
 
         <!-- Section 2: Front Cover & Key Art -->
         <details class="inspector-section" open>
-          <summary>2. Front Cover, Title &amp; Key Art</summary>
+          <summary>Front Cover, Title &amp; Key Art</summary>
           <div class="section-body">
             <div class="sgdb-inline-callout">
               <div class="sgdb-inline-copy">
@@ -185,7 +190,7 @@
                   <span class="upload-title">Front Key Art</span>
                   <span class="upload-status" id="status-frontArt">Procedural Scene (Drop Image)</span>
                 </label>
-                <button type="button" class="upload-clear" data-clear="frontArt" hidden aria-label="Clear Front Key Art">×</button>
+                <button type="button" class="upload-clear" data-clear="frontArt" hidden aria-label="Clear Front Key Art"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
               </div>
 
               <div class="upload-slot" data-slot="titleLogo">
@@ -194,7 +199,7 @@
                   <span class="upload-title">Title Logo PNG</span>
                   <span class="upload-status" id="status-titleLogo">Optional (Replaces Text)</span>
                 </label>
-                <button type="button" class="upload-clear" data-clear="titleLogo" hidden aria-label="Clear Title Logo">×</button>
+                <button type="button" class="upload-clear" data-clear="titleLogo" hidden aria-label="Clear Title Logo"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
               </div>
             </div>
 
@@ -224,7 +229,7 @@
                 <input type="range" id="art-zoom" min="1" max="2.2" step="0.02" value="1">
               </div>
               <div class="field">
-                <label for="art-dim">Bottom Contrast Vignette (<span id="val-art-dim">22%</span>)</label>
+                <label for="art-dim">Bottom Vignette (<span id="val-art-dim">22%</span>)</label>
                 <input type="range" id="art-dim" min="0" max="0.7" step="0.02" value="0.22">
               </div>
             </div>
@@ -233,7 +238,7 @@
 
         <!-- Section 3: Spine & ESRB Rating -->
         <details class="inspector-section">
-          <summary>3. Spine &amp; ESRB Rating</summary>
+          <summary>Spine &amp; ESRB Rating</summary>
           <div class="section-body">
             <div class="field-row">
               <div class="field">
@@ -289,7 +294,7 @@
 
         <!-- Section 4: Back Cover Story & Screenshots -->
         <details class="inspector-section">
-          <summary>4. Back Cover Art, Copy &amp; Screenshots</summary>
+          <summary>Back Cover Art, Copy &amp; Screenshots</summary>
           <div class="section-body">
             <div class="vis-quick-bar">
               <span class="vis-quick-label">Back Overlays:</span>
@@ -317,7 +322,7 @@
                   <span class="upload-title">Back Key Art (Full Backdrop)</span>
                   <span class="upload-status" id="status-backArt">Dark Theme Gradient (Drop Art)</span>
                 </label>
-                <button type="button" class="upload-clear" data-clear="backArt" hidden aria-label="Clear Back Key Art">×</button>
+                <button type="button" class="upload-clear" data-clear="backArt" hidden aria-label="Clear Back Key Art"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
               </div>
               <div class="field">
                 <label for="back-art-dim">Back Art Readability Scrim (<span id="val-back-dim">72%</span>)</label>
@@ -332,7 +337,10 @@
             <div class="ai-copy-card">
               <div class="ai-copy-header">
                 <div>
-                  <strong class="ai-copy-title">✨ AI Box Copywriter</strong>
+                  <strong class="ai-copy-title">
+                    <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2 9.4 6 13.2 7.4 9.4 8.8 8 12.6 6.6 8.8 2.8 7.4 6.6 6Z"/></svg>
+                    <span>AI Box Copywriter</span>
+                  </strong>
                   <p class="ai-copy-sub">Auto-write splash headline, back summary &amp; 3 feature highlights from your game title.</p>
                 </div>
                 <span id="ai-key-badge" class="sgdb-key-badge is-missing">API Key Needed</span>
@@ -350,7 +358,7 @@
                 </div>
                 <div class="ai-btn-group">
                   <button type="button" id="btn-ai-generate" class="btn btn-ai">
-                    ✨ Generate Copy
+                    Generate Copy
                   </button>
                   <button type="button" id="btn-ai-undo" class="btn btn-ghost btn-sm" hidden>
                     Undo
@@ -388,7 +396,8 @@
                   <div class="ai-key-actions">
                     <button type="button" id="btn-save-ai-key" class="btn btn-secondary btn-xs">Save Key</button>
                     <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-xs">
-                      Get Free Gemini Key ↗
+                      <span>Get Free Gemini Key</span>
+                      <svg class="btn-svg-xs" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9"/></svg>
                     </a>
                   </div>
                 </div>
@@ -507,7 +516,7 @@
                       <span class="upload-title">Shot 1</span>
                       <span class="upload-status" id="status-screen1">Auto Scene</span>
                     </label>
-                    <button type="button" class="upload-clear" data-clear="screen1" hidden aria-label="Clear Screenshot 1">×</button>
+                    <button type="button" class="upload-clear" data-clear="screen1" hidden aria-label="Clear Screenshot 1"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
                   </div>
                   <div class="upload-slot" data-slot="screen2" data-vis-target="shot2">
                     <input type="file" id="file-screen2" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
@@ -515,7 +524,7 @@
                       <span class="upload-title">Shot 2</span>
                       <span class="upload-status" id="status-screen2">Auto Scene</span>
                     </label>
-                    <button type="button" class="upload-clear" data-clear="screen2" hidden aria-label="Clear Screenshot 2">×</button>
+                    <button type="button" class="upload-clear" data-clear="screen2" hidden aria-label="Clear Screenshot 2"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
                   </div>
                   <div class="upload-slot" data-slot="screen3" data-vis-target="shot3">
                     <input type="file" id="file-screen3" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
@@ -523,7 +532,7 @@
                       <span class="upload-title">Shot 3</span>
                       <span class="upload-status" id="status-screen3">Auto Scene</span>
                     </label>
-                    <button type="button" class="upload-clear" data-clear="screen3" hidden aria-label="Clear Screenshot 3">×</button>
+                    <button type="button" class="upload-clear" data-clear="screen3" hidden aria-label="Clear Screenshot 3"><svg class="icon-close-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
                   </div>
                 </div>
 
@@ -548,7 +557,7 @@
 
         <!-- Section 5: Platform-Specific Back Specs -->
         <details class="inspector-section">
-          <summary>5. Platform Technical Specs</summary>
+          <summary>Platform Technical Specs</summary>
           <div class="section-body">
             <div class="field-header-row">
               <span class="group-title">Back Specs Block</span>
@@ -720,7 +729,7 @@
 
         <!-- Section 6: Digital Gift Card / Barcode & Legal -->
         <details class="inspector-section">
-          <summary>6. Gift Code Pass, Barcode &amp; Legal</summary>
+          <summary>Gift Code Pass, Barcode &amp; Legal</summary>
           <div class="section-body">
             <div class="field-header-row">
               <span class="group-title">Back ESRB Descriptor Box</span>
@@ -832,16 +841,20 @@
     <section class="stage" aria-label="300 DPI Full-Wrap Cover Preview">
       <div class="stage-toolbar">
         <div class="view-tabs" role="group" aria-label="Canvas Camera View">
-          <button type="button" class="view-tab is-active" data-view="full">Full Wrap Spread</button>
-          <button type="button" class="view-tab" data-view="front">Front Cover</button>
-          <button type="button" class="view-tab" data-view="spine">Spine</button>
-          <button type="button" class="view-tab" data-view="back">Back Cover</button>
+          <button type="button" class="view-tab is-active" data-view="full" aria-pressed="true">Full Wrap Spread</button>
+          <button type="button" class="view-tab" data-view="front" aria-pressed="false">Front Cover</button>
+          <button type="button" class="view-tab" data-view="spine" aria-pressed="false">Spine</button>
+          <button type="button" class="view-tab" data-view="back" aria-pressed="false">Back Cover</button>
         </div>
 
-        <label class="guide-toggle" for="toggle-studio-guides">
-          <input type="checkbox" id="toggle-studio-guides">
-          <span>Preview Fold &amp; 5 mm Safe Zones</span>
-        </label>
+        <div class="stage-toolbar-right">
+          <span id="pan-hint" class="pan-hint" hidden>Drag front art to reposition</span>
+          <button type="button" id="btn-reset-pan" class="btn btn-ghost btn-xs" hidden>Reset Art Position</button>
+          <label class="guide-toggle" for="toggle-studio-guides">
+            <input type="checkbox" id="toggle-studio-guides">
+            <span>Preview Fold &amp; 5 mm Safe Zones</span>
+          </label>
+        </div>
       </div>
 
       <div class="canvas-viewport" id="canvas-viewport">
@@ -876,7 +889,9 @@
     <form method="dialog" class="dialog-content">
       <header class="dialog-header">
         <h2 id="print-guide-title">Printing &amp; Case Assembly Guide (100% Scale)</h2>
-        <button type="submit" value="close" class="btn-icon" aria-label="Close guide">×</button>
+        <button type="submit" value="close" class="btn-icon" aria-label="Close guide">
+          <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
       </header>
 
       <div class="dialog-body">
@@ -918,7 +933,9 @@
           <h2 id="sgdb-dialog-title">SteamGridDB — Find Game Title &amp; Cover Artwork</h2>
           <p class="sgdb-sub">Search official &amp; community box grids, wide back-cover heroes, clear PNG logos, and screenshots.</p>
         </div>
-        <button type="button" id="btn-close-sgdb" class="btn-icon" aria-label="Close SteamGridDB browser">×</button>
+        <button type="button" id="btn-close-sgdb" class="btn-icon" aria-label="Close SteamGridDB browser">
+          <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
       </header>
 
       <!-- Collapsible API Key Bar -->
@@ -938,7 +955,8 @@
             </div>
             <button type="button" id="btn-save-sgdb-key" class="btn btn-secondary">Save Key</button>
             <a href="https://www.steamgriddb.com/profile/preferences/api" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
-              Get Free API Key ↗
+              <span>Get Free API Key</span>
+              <svg class="btn-svg-xs" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9"/></svg>
             </a>
           </div>
           <p class="sgdb-proxy-note" id="sgdb-proxy-note">
