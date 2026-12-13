@@ -6,6 +6,8 @@
 
 Create professional, print-ready full-wrap video game box cover inserts (**Back + Spine + Front**) delivered **exclusively as 100%-scale printable PDFs** (`300 DPI`, `/PrintScaling /None`) sized to exact physical replacement case dimensions — ideal for wrapping and gifting digital game purchases in physical cases.
 
+![Game Box Maker Studio — live 300 DPI full-wrap cover editor showing back, spine, and front layout controls](./assets/screen-shot.png)
+
 ## How to Use
 
 No `npm install` or external packages are required — only **Node.js 18+**.
