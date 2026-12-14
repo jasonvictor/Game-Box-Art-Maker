@@ -415,7 +415,7 @@
           gpu: 'GeForce RTX 3070 / Radeon RX 6800 XT',
           storage: '45 GB NVMe SSD'
         },
-        giftMode: 'gift',
+        giftMode: 'barcode',
         giftTo: '',
         giftFrom: '',
         giftCode: 'XXXX-XXXX-XXXX-XXXX',
@@ -504,7 +504,7 @@
           gpu: 'GeForce RTX 4070 / Radeon RX 7800 XT',
           storage: '72 GB NVMe SSD'
         },
-        giftMode: 'gift',
+        giftMode: 'barcode',
         giftTo: '',
         giftFrom: '',
         giftCode: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',
@@ -594,7 +594,7 @@
           gpu: 'RTX 3070 / Radeon RX 6800 (8 GB+)',
           storage: '55 GB NVMe SSD'
         },
-        giftMode: 'gift',
+        giftMode: 'barcode',
         giftTo: '',
         giftFrom: '',
         giftCode: 'XXXXX-XXXXX-XXXXX',

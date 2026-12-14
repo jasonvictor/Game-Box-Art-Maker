@@ -75,7 +75,7 @@
       "gpu": "RTX 3070 / Radeon RX 6800 (8 GB+)",
       "storage": "55 GB NVMe SSD"
     },
-    "giftMode": "gift",
+    "giftMode": "barcode",
     "giftTo": "",
     "giftFrom": "",
     "giftCode": "XXXXX-XXXXX-XXXXX",

@@ -875,11 +875,11 @@
                     <legend>Box Mode</legend>
                     <div class="mode-pills">
                       <div>
-                        <input type="radio" id="gift-mode-gift" name="giftMode" value="gift" class="visually-hidden" checked>
+                        <input type="radio" id="gift-mode-gift" name="giftMode" value="gift" class="visually-hidden">
                         <label for="gift-mode-gift" class="mode-pill">Digital Gift Code Pass</label>
                       </div>
                       <div>
-                        <input type="radio" id="gift-mode-barcode" name="giftMode" value="barcode" class="visually-hidden">
+                        <input type="radio" id="gift-mode-barcode" name="giftMode" value="barcode" class="visually-hidden" checked>
                         <label for="gift-mode-barcode" class="mode-pill">UPC-A Retail Barcode</label>
                       </div>
                     </div>
@@ -898,7 +898,7 @@
                     </div>
                   </div>
 
-                  <div id="pane-gift-fields" class="toggleable-card-body">
+                  <div id="pane-gift-fields" class="toggleable-card-body" hidden>
                     <div class="toggleable-group">
                       <div class="field-header-row">
                         <label for="gift-code">Redemption Code</label>
@@ -933,7 +933,7 @@
                     </div>
                   </div>
 
-                  <div id="pane-barcode-fields" hidden>
+                  <div id="pane-barcode-fields">
                     <div class="field">
                       <label for="barcode-digits">UPC-A 11/12 Digits</label>
                       <input type="text" id="barcode-digits" name="barcodeDigits" inputmode="numeric" maxlength="12">

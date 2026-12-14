@@ -445,7 +445,7 @@
 
     // Gift / Barcode
     const gmRadio = document.querySelector(
-      `input[name="giftMode"][value="${state.giftMode || 'gift'}"]`
+      `input[name="giftMode"][value="${state.giftMode || 'barcode'}"]`
     );
     if (gmRadio) gmRadio.checked = true;
     syncGiftModePanes();
