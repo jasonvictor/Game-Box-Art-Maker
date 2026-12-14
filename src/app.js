@@ -1259,14 +1259,15 @@
         : null;
 
     for (const item of list) {
-      const isActiveCard =
-        (defaultSlotForTab && sgdbState.selectedAssetUrls[defaultSlotForTab] === item.url) ||
-        (tab === 'screenshots' &&
-          [
-            sgdbState.selectedAssetUrls.screen1,
-            sgdbState.selectedAssetUrls.screen2,
-            sgdbState.selectedAssetUrls.screen3
-          ].includes(item.url));
+      const assignedSlots = [];
+      if (sgdbState.selectedAssetUrls.frontArt === item.url) assignedSlots.push('frontArt');
+      if (sgdbState.selectedAssetUrls.backArt === item.url) assignedSlots.push('backArt');
+      if (sgdbState.selectedAssetUrls.titleLogo === item.url) assignedSlots.push('titleLogo');
+      if (sgdbState.selectedAssetUrls.screen1 === item.url) assignedSlots.push('screen1');
+      if (sgdbState.selectedAssetUrls.screen2 === item.url) assignedSlots.push('screen2');
+      if (sgdbState.selectedAssetUrls.screen3 === item.url) assignedSlots.push('screen3');
+
+      const isActiveCard = assignedSlots.length > 0;
 
       const card = document.createElement('article');
       card.className = `sgdb-card${isWide ? ' is-wide' : ''}${isLogo ? ' is-logo' : ''}${
@@ -1311,55 +1312,121 @@
       const actions = document.createElement('div');
       actions.className = 'sgdb-card-actions';
 
-      let actionDefs;
+      const compactShots = isInline && !isWide;
+      const makeShotDefs = (firstIsPrimary = false) => [
+        {
+          slot: 'screen1',
+          label:
+            sgdbState.selectedAssetUrls.screen1 === item.url
+              ? compactShots
+                ? '✓ S1'
+                : '✓ Shot 1'
+              : compactShots
+              ? 'S1'
+              : 'Shot 1',
+          title: 'Use as Screenshot 1',
+          primary: firstIsPrimary,
+          active: sgdbState.selectedAssetUrls.screen1 === item.url
+        },
+        {
+          slot: 'screen2',
+          label:
+            sgdbState.selectedAssetUrls.screen2 === item.url
+              ? compactShots
+                ? '✓ S2'
+                : '✓ Shot 2'
+              : compactShots
+              ? 'S2'
+              : 'Shot 2',
+          title: 'Use as Screenshot 2',
+          primary: false,
+          active: sgdbState.selectedAssetUrls.screen2 === item.url
+        },
+        {
+          slot: 'screen3',
+          label:
+            sgdbState.selectedAssetUrls.screen3 === item.url
+              ? compactShots
+                ? '✓ S3'
+                : '✓ Shot 3'
+              : compactShots
+              ? 'S3'
+              : 'Shot 3',
+          title: 'Use as Screenshot 3',
+          primary: false,
+          active: sgdbState.selectedAssetUrls.screen3 === item.url
+        }
+      ];
+
+      let actionRows;
       if (tab === 'frontCovers') {
-        actionDefs = isInline
-          ? [
-              { slot: 'frontArt', label: isActiveCard ? '✓ Front' : 'Use Front', primary: true },
-              { slot: 'backArt', label: 'Back', primary: false }
-            ]
-          : [
-              { slot: 'frontArt', label: 'Use Front', primary: true },
-              { slot: 'backArt', label: 'Back', primary: false }
-            ];
+        actionRows = [
+          [
+            {
+              slot: 'frontArt',
+              label: sgdbState.selectedAssetUrls.frontArt === item.url ? '✓ Front' : 'Use Front',
+              primary: true,
+              active: sgdbState.selectedAssetUrls.frontArt === item.url
+            },
+            {
+              slot: 'backArt',
+              label: sgdbState.selectedAssetUrls.backArt === item.url ? '✓ Back' : 'Back',
+              primary: false,
+              active: sgdbState.selectedAssetUrls.backArt === item.url
+            }
+          ],
+          makeShotDefs(false)
+        ];
       } else if (tab === 'backHeroes') {
-        actionDefs = [
-          { slot: 'backArt', label: isActiveCard ? '✓ Back' : 'Use Back', primary: true },
-          { slot: 'frontArt', label: 'Front', primary: false }
+        actionRows = [
+          [
+            {
+              slot: 'backArt',
+              label: sgdbState.selectedAssetUrls.backArt === item.url ? '✓ Back' : 'Use Back',
+              primary: true,
+              active: sgdbState.selectedAssetUrls.backArt === item.url
+            },
+            {
+              slot: 'frontArt',
+              label: sgdbState.selectedAssetUrls.frontArt === item.url ? '✓ Front' : 'Front',
+              primary: false,
+              active: sgdbState.selectedAssetUrls.frontArt === item.url
+            }
+          ],
+          makeShotDefs(false)
         ];
       } else if (tab === 'logos') {
-        actionDefs = [
-          { slot: 'titleLogo', label: isActiveCard ? '✓ Logo Active' : 'Use Title Logo', primary: true }
+        actionRows = [
+          [
+            {
+              slot: 'titleLogo',
+              label: sgdbState.selectedAssetUrls.titleLogo === item.url ? '✓ Logo Active' : 'Use Title Logo',
+              primary: true,
+              active: sgdbState.selectedAssetUrls.titleLogo === item.url
+            }
+          ]
         ];
       } else {
-        actionDefs = [
-          {
-            slot: 'screen1',
-            label: sgdbState.selectedAssetUrls.screen1 === item.url ? '✓ Shot 1' : 'Shot 1',
-            primary: true
-          },
-          {
-            slot: 'screen2',
-            label: sgdbState.selectedAssetUrls.screen2 === item.url ? '✓ Shot 2' : 'Shot 2',
-            primary: false
-          },
-          {
-            slot: 'screen3',
-            label: sgdbState.selectedAssetUrls.screen3 === item.url ? '✓ Shot 3' : 'Shot 3',
-            primary: false
-          }
-        ];
+        actionRows = [makeShotDefs(true)];
       }
 
-      for (const act of actionDefs) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `sgdb-apply-btn${act.primary ? ' is-primary-slot' : ''}`;
-        btn.textContent = act.label;
-        btn.addEventListener('click', () => {
-          applySgdbAssetToSlot(item, act.slot, btn);
-        });
-        actions.appendChild(btn);
+      for (let rIdx = 0; rIdx < actionRows.length; rIdx++) {
+        const row = document.createElement('div');
+        row.className = `sgdb-action-row${rIdx > 0 ? ' is-shot-row' : ''}`;
+        for (const act of actionRows[rIdx]) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `sgdb-apply-btn${act.primary ? ' is-primary-slot' : ''}${
+            act.active ? ' is-active-slot' : ''
+          }`;
+          btn.textContent = act.label;
+          if (act.title) btn.title = act.title;
+          btn.addEventListener('click', () => {
+            applySgdbAssetToSlot(item, act.slot, btn);
+          });
+          row.appendChild(btn);
+        }
+        actions.appendChild(row);
       }
 
       card.appendChild(thumbWrap);
