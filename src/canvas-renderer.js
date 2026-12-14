@@ -846,6 +846,76 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(state.frontCallout.toUpperCase(), bx + bw / 2, by + bh / 2);
       }
+    } else if (platform.id === 'ps5') {
+      // Authentic PS5 crisp white top banner + PlayStation Blue bottom trim bar
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(fx, fy, fw, bannerH);
+
+      const blueTrimH = my(1.55);
+      ctx.fillStyle = '#00439C';
+      ctx.fillRect(fx, fy + bannerH - blueTrimH, fw, blueTrimH);
+
+      // Subtle PlayStation geometric emblem badge + bold PS5 wordmark
+      const badgeH = bannerH * 0.56;
+      const badgeW = badgeH * 1.18;
+      const bx0 = fx + mx(6.0);
+      const by0 = fy + (bannerH - blueTrimH - badgeH) / 2;
+      roundRectPath(ctx, bx0, by0, badgeW, badgeH, my(1.4));
+      ctx.fillStyle = '#00439C';
+      ctx.fill();
+
+      // Four minimalist PlayStation button symbols (triangle, circle, cross, square) inside emblem
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = Math.max(1.5, badgeH * 0.09);
+      const symR = badgeH * 0.14;
+      const c1x = bx0 + badgeW * 0.30;
+      const c2x = bx0 + badgeW * 0.70;
+      const r1y = by0 + badgeH * 0.31;
+      const r2y = by0 + badgeH * 0.69;
+      ctx.beginPath();
+      ctx.moveTo(c1x, r1y - symR);
+      ctx.lineTo(c1x + symR, r1y + symR * 0.85);
+      ctx.lineTo(c1x - symR, r1y + symR * 0.85);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(c2x, r1y, symR * 0.9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(c1x - symR * 0.8, r2y - symR * 0.8);
+      ctx.lineTo(c1x + symR * 0.8, r2y + symR * 0.8);
+      ctx.moveTo(c1x + symR * 0.8, r2y - symR * 0.8);
+      ctx.lineTo(c1x - symR * 0.8, r2y + symR * 0.8);
+      ctx.stroke();
+      ctx.strokeRect(c2x - symR * 0.8, r2y - symR * 0.8, symR * 1.6, symR * 1.6);
+
+      ctx.fillStyle = '#0B1324';
+      ctx.font = `900 ${Math.round(bannerH * 0.46)}px ${FONT_SANS}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('PS5', bx0 + badgeW + mx(3.2), fy + (bannerH - blueTrimH) * 0.52);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = `700 ${Math.round(bannerH * 0.18)}px ${FONT_SANS}`;
+      ctx.fillText('PLAYSTATION 5', bx0 + badgeW + mx(20.5), fy + (bannerH - blueTrimH) * 0.53);
+
+      if (state.frontCallout) {
+        const pillText = state.frontCallout.toUpperCase();
+        ctx.font = `800 ${Math.round(bannerH * 0.19)}px ${FONT_SANS}`;
+        const tw = ctx.measureText(pillText).width;
+        const pw = tw + mx(5.2);
+        const ph = bannerH * 0.40;
+        const px0 = fx + fw - mx(5.5) - pw;
+        const py0 = fy + (bannerH - blueTrimH - ph) / 2;
+        roundRectPath(ctx, px0, py0, pw, ph, ph / 2);
+        ctx.fillStyle = '#00439C';
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pillText, px0 + pw / 2, py0 + ph / 2);
+      }
     } else {
       // Steam (PC) Charcoal/Midnight header bar
       const headGrad = ctx.createLinearGradient(fx, fy, fx + fw, fy);
@@ -1069,6 +1139,15 @@
         '#FFFFFF',
         styleObj.id === 'dark' ? '#107C10' : '#107C10'
       );
+    } else if (platform.id === 'ps5') {
+      const capH = my(platform.frontBannerMm);
+      ctx.fillStyle = '#00439C';
+      ctx.fillRect(sx, sy, sw, capH);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `900 ${Math.round(sw * 0.42)}px ${FONT_SANS}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('PS5', sx + sw / 2, sy + capH / 2);
     } else {
       // Steam
       const capH = my(platform.frontBannerMm);
@@ -1138,6 +1217,16 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('SERIES X|S', 0, 0);
+      ctx.restore();
+    } else if (platform.id === 'ps5') {
+      ctx.save();
+      ctx.translate(sx + sw / 2, sy + sh - my(11.5));
+      ctx.rotate(Math.PI / 2);
+      ctx.fillStyle = fgColor;
+      ctx.font = `800 ${Math.round(sw * 0.25)}px ${FONT_SANS}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('PS5', 0, 0);
       ctx.restore();
     } else {
       ctx.save();
@@ -1264,6 +1353,86 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(specsLine, x + w / 2, fy + footerH / 2);
+    }
+
+    ctx.restore();
+  }
+
+  /**
+   * Renders PlayStation 5 Technical Capabilities & Specs module on Back Panel.
+   */
+  function drawPs5SpecsBlock(ctx, x, y, w, h, state, px, vis = {}) {
+    const mx = (v) => v * px.pxPerMmX;
+    const my = (v) => v * px.pxPerMmY;
+    const showBadges = vis.ps5Badges !== false;
+    const showGrid = vis.ps5SpecsGrid !== false;
+    if (!showBadges && !showGrid) return;
+
+    ctx.save();
+    roundRectPath(ctx, x, y, w, h, my(1.4));
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0, 112, 209, 0.72)';
+    ctx.lineWidth = mx(0.35);
+    ctx.stroke();
+
+    const pad = mx(3.0);
+
+    if (showBadges) {
+      const badges =
+        Array.isArray(state.ps5Badges) && state.ps5Badges.length
+          ? state.ps5Badges
+          : ['4K ULTRA HD', 'HDR', 'DUALSENSE HAPTICS', '3D AUDIO'];
+      const pillH = showGrid ? h * 0.34 : h * 0.66;
+      const pillY = showGrid ? y + h * 0.10 : y + (h - pillH) / 2;
+      const gap = mx(1.8);
+      const pillW = (w - pad * 2 - gap * (badges.length - 1)) / badges.length;
+
+      badges.forEach((b, i) => {
+        const bx = x + pad + i * (pillW + gap);
+        roundRectPath(ctx, bx, pillY, pillW, pillH, my(0.9));
+        ctx.fillStyle = '#00439C';
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        fitFontSize(ctx, String(b).toUpperCase(), '800', FONT_SANS, pillH * 0.44, 7, pillW - mx(2));
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(b).toUpperCase(), bx + pillW / 2, pillY + pillH / 2);
+      });
+    }
+
+    if (showGrid) {
+      const specs = state.ps5Specs || {};
+      const cells = [
+        { k: 'PLAYERS', v: specs.players || '1 Player' },
+        { k: 'NETWORK', v: specs.online || 'Online Play Optional' },
+        { k: 'STORAGE', v: specs.storage || '60 GB Minimum SSD' },
+        { k: 'DUALSENSE', v: specs.haptics || 'Vibration & Trigger Effect' }
+      ];
+      const rowY = showBadges ? y + h * 0.56 : y + h * 0.22;
+      const rowH = showBadges ? h * 0.38 : h * 0.60;
+      const colW = (w - pad * 2) / cells.length;
+
+      cells.forEach((c, idx) => {
+        const cx = x + pad + colW * idx + colW / 2;
+        if (idx > 0) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+          ctx.beginPath();
+          ctx.moveTo(x + pad + colW * idx, rowY);
+          ctx.lineTo(x + pad + colW * idx, rowY + rowH);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#7DD3FC';
+        ctx.font = `700 ${Math.round(rowH * 0.30)}px ${FONT_SANS}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(c.k, cx, rowY);
+
+        ctx.fillStyle = '#FFFFFF';
+        fitFontSize(ctx, c.v, '700', FONT_SANS, rowH * 0.36, 8, colW - mx(2));
+        ctx.fillText(c.v, cx, rowY + rowH * 0.42);
+      });
     }
 
     ctx.restore();
@@ -1523,6 +1692,8 @@
           ? '#E60012'
           : platform.id === 'xbox'
           ? '#107C10'
+          : platform.id === 'ps5'
+          ? '#00439C'
           : '#66C0F4';
       ctx.fillRect(bx, by, bw, topBarH);
     }
@@ -1733,6 +1904,23 @@
           const targetH = showBadges && showGrid ? my(24.0) : showBadges ? my(10.5) : my(13.5);
           const gridH = Math.min(targetH, availSpecH);
           drawXboxSpecsBlock(
+            ctx,
+            bx + padX,
+            specAnchorBottom - gridH,
+            innerW,
+            gridH,
+            state,
+            px,
+            vis
+          );
+        }
+      } else if (platform.id === 'ps5') {
+        const showBadges = vis.ps5Badges !== false;
+        const showGrid = vis.ps5SpecsGrid !== false;
+        if (showBadges || showGrid) {
+          const targetH = showBadges && showGrid ? my(24.0) : showBadges ? my(10.5) : my(13.5);
+          const gridH = Math.min(targetH, availSpecH);
+          drawPs5SpecsBlock(
             ctx,
             bx + padX,
             specAnchorBottom - gridH,

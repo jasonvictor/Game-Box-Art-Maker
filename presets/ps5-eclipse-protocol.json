@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "state": {
+    "platform": "ps5",
+    "sheetSize": "a4",
+    "includeCropMarks": true,
+    "includeFoldGuides": true,
+    "includeScaleRuler": true,
+    "title": "ECLIPSE PROTOCOL",
+    "subtitle": "VALKYRIE DESCENT",
+    "editionBadge": "PLAYSTATION 5 EDITION",
+    "frontCallout": "",
+    "publisher": "VALKYRIE STUDIOS",
+    "developer": "SOLARIS INTERACTIVE",
+    "artTheme": "golden-myth",
+    "accentColor": "#38BDF8",
+    "titlePosition": "bottom",
+    "titleScale": 1,
+    "showFrontTitle": true,
+    "spineStyle": "white",
+    "spineOrientation": "top-down",
+    "esrb": "T",
+    "esrbDescriptors": "Fantasy Violence, Mild Blood, Language",
+    "esrbInteract": "In-Game Purchases",
+    "backHeadline": "ASCEND THROUGH THE SHATTERED CITADEL",
+    "backBlurb": "Wield celestial armaments and feel every clash through DualSense adaptive triggers. Explore sunlit floating ruins, master fluid aerial combat, and restore the fallen starlight beacons across a vast mythic realm.",
+    "features": [
+      "Crisp 4K visuals with 60 FPS Performance Mode and Ray Tracing",
+      "Full DualSense haptic feedback and adaptive trigger tension",
+      "Tempest 3D AudioTech and ultra-fast SSD realm transitions"
+    ],
+    "screenshotCaptions": [
+      "Citadel Skyway Crossing",
+      "Celestial Forge Combat",
+      "Guardian of the Rift"
+    ],
+    "switchPlayers": {
+      "tv": "1",
+      "tabletop": "1",
+      "handheld": "1"
+    },
+    "switchSpecs": "Pro Controller Compatible  •  Save Data Cloud  •  42 GB",
+    "xboxBadges": [
+      "4K ULTRA HD",
+      "HDR10",
+      "60 FPS+",
+      "CLOUD SAVES"
+    ],
+    "xboxSpecs": {
+      "players": "Single Player",
+      "online": "Cloud Leaderboards",
+      "storage": "68 GB SSD",
+      "audio": "Spatial 3D Audio"
+    },
+    "ps5Badges": [
+      "4K ULTRA HD",
+      "HDR",
+      "DUALSENSE HAPTICS",
+      "3D AUDIO",
+      "60 FPS"
+    ],
+    "ps5Specs": {
+      "players": "1 Player",
+      "online": "Online Play Optional",
+      "storage": "68 GB Minimum SSD",
+      "haptics": "Vibration & Trigger Effect"
+    },
+    "steamFeatures": [
+      "Single-player",
+      "Steam Achievements",
+      "Full Controller Support",
+      "Steam Cloud"
+    ],
+    "steamDeckStatus": "PLAYABLE",
+    "sysReqMin": {
+      "os": "Windows 10/11 64-bit",
+      "cpu": "Intel Core i5-10600K / Ryzen 5 5600",
+      "ram": "16 GB RAM",
+      "gpu": "GeForce RTX 2060 Super / RX 6600",
+      "storage": "68 GB SSD available space"
+    },
+    "sysReqRec": {
+      "os": "Windows 11 64-bit",
+      "cpu": "Intel Core i7-12700K / Ryzen 7 5800X",
+      "ram": "16 GB RAM",
+      "gpu": "GeForce RTX 3070 / RX 6800 XT",
+      "storage": "68 GB NVMe SSD"
+    },
+    "giftMode": "barcode",
+    "giftTo": "",
+    "giftFrom": "",
+    "giftCode": "XXXX-XXXX-XXXX",
+    "giftBadgeText": "DIGITAL GIFT EDITION — REDEEM ON PS STORE",
+    "barcodeDigits": "711719541288",
+    "legalText": "© 2026 Publisher Inc. All rights reserved. \"PlayStation\", \"PS5\", and the PlayStation Family Mark are registered trademarks of Sony Interactive Entertainment Inc. Digital gift edition.",
+    "images": {
+      "frontArt": null,
+      "backArt": null,
+      "titleLogo": null,
+      "screen1": null,
+      "screen2": null,
+      "screen3": null
+    },
+    "frontArtTransform": {
+      "zoom": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "dim": 0.22
+    },
+    "backArtTransform": {
+      "zoom": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    "backArtDim": 0.72,
+    "backVisibility": {
+      "topAccentBar": true,
+      "backArt": true,
+      "headline": true,
+      "blurb": true,
+      "features": true,
+      "feat1": true,
+      "feat2": true,
+      "feat3": true,
+      "screenshots": true,
+      "shot1": true,
+      "shot2": true,
+      "shot3": true,
+      "screenshotCaptions": true,
+      "specsBlock": true,
+      "switchPlayModes": true,
+      "switchSpecsStrip": true,
+      "xboxBadges": true,
+      "xboxSpecsGrid": true,
+      "ps5Badges": true,
+      "ps5SpecsGrid": true,
+      "steamFeatures": true,
+      "steamSysReq": true,
+      "backEsrb": true,
+      "giftBox": true,
+      "giftHeader": true,
+      "giftCode": true,
+      "giftToFrom": true,
+      "legal": true
+    }
+  }
+}

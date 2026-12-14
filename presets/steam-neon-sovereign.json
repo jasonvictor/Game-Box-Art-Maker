@@ -52,6 +52,18 @@
       "storage": "55 GB SSD",
       "audio": "Spatial 3D Audio"
     },
+    "ps5Badges": [
+      "4K ULTRA HD",
+      "HDR",
+      "DUALSENSE HAPTICS",
+      "3D AUDIO"
+    ],
+    "ps5Specs": {
+      "players": "1 Player",
+      "online": "PS Plus Optional",
+      "storage": "55 GB Minimum SSD",
+      "haptics": "Vibration & Trigger Effect"
+    },
     "steamFeatures": [
       "Single-player",
       "Steam Achievements",
@@ -121,6 +133,8 @@
       "switchSpecsStrip": true,
       "xboxBadges": true,
       "xboxSpecsGrid": true,
+      "ps5Badges": true,
+      "ps5SpecsGrid": true,
       "steamFeatures": true,
       "steamSysReq": true,
       "backEsrb": true,

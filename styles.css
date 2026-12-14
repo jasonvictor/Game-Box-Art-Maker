@@ -592,6 +592,9 @@ input[type="range"] {
 .plat-dot-xbox {
   background-color: #107c10;
 }
+.plat-dot-ps5 {
+  background-color: #0070d1;
+}
 .plat-dot-steam {
   background-color: #66c0f4;
 }

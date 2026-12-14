@@ -42,6 +42,13 @@
       giftCode: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',
       accentColor: '#9EF01A'
     },
+    ps5: {
+      editionBadge: 'PLAYSTATION 5 EDITION',
+      frontCallout: '',
+      giftBadgeText: 'DIGITAL GIFT EDITION — REDEEM ON PS STORE',
+      giftCode: 'XXXX-XXXX-XXXX',
+      accentColor: '#38BDF8'
+    },
     steam: {
       editionBadge: 'STEAM DIGITAL GIFT',
       frontCallout: '',
@@ -232,6 +239,8 @@
         ? '#E60012'
         : platform.id === 'xbox'
         ? '#107C10'
+        : platform.id === 'ps5'
+        ? '#0070D1'
         : '#2A75BB';
     document.body.style.setProperty('--platform-brand', brandForUi);
 
@@ -268,6 +277,9 @@
     }
     if (platformId === 'xbox') {
       return `© ${yr} ${pub}. Microsoft, Xbox, Xbox Series X|S, Xbox One, and the Xbox logos are trademarks of the Microsoft group of companies. Digital gift edition.`;
+    }
+    if (platformId === 'ps5') {
+      return `© ${yr} ${pub}. All rights reserved. "PlayStation", "PS5", and the PlayStation Family Mark are registered trademarks of Sony Interactive Entertainment Inc. Digital gift edition.`;
     }
     return `© ${yr} ${pub}. All rights reserved. Steam and the Steam logo are trademarks of Valve Corporation in the U.S. and/or other countries. NOT FOR RESALE.`;
   }
@@ -348,6 +360,7 @@
   function syncPlatformSpecPanes(platformId) {
     el('spec-pane-switch2').hidden = platformId !== 'switch2';
     el('spec-pane-xbox').hidden = platformId !== 'xbox';
+    el('spec-pane-ps5').hidden = platformId !== 'ps5';
     el('spec-pane-steam').hidden = platformId !== 'steam';
   }
 
@@ -431,6 +444,13 @@
     el('xb-online').value = state.xboxSpecs?.online || '';
     el('xb-storage').value = state.xboxSpecs?.storage || '';
     el('xb-audio').value = state.xboxSpecs?.audio || '';
+
+    // PlayStation 5
+    el('ps5-badges').value = (state.ps5Badges || []).join(', ');
+    el('ps5-players').value = state.ps5Specs?.players || '';
+    el('ps5-online').value = state.ps5Specs?.online || '';
+    el('ps5-storage').value = state.ps5Specs?.storage || '';
+    el('ps5-haptics').value = state.ps5Specs?.haptics || '';
 
     // Steam
     el('st-features').value = (state.steamFeatures || []).join(', ');
@@ -556,6 +576,8 @@
     const fallback = createDefaultState(
       platId === 'xbox'
         ? 'xbox-vanguard'
+        : platId === 'ps5'
+        ? 'ps5-eclipse'
         : platId === 'steam'
         ? 'steam-clockwork'
         : 'switch2-chrono'
@@ -580,6 +602,7 @@
       },
       switchPlayers: { ...fallback.switchPlayers, ...(nextState.switchPlayers || {}) },
       xboxSpecs: { ...fallback.xboxSpecs, ...(nextState.xboxSpecs || {}) },
+      ps5Specs: { ...fallback.ps5Specs, ...(nextState.ps5Specs || {}) },
       sysReqMin: { ...fallback.sysReqMin, ...(nextState.sysReqMin || {}) },
       sysReqRec: { ...fallback.sysReqRec, ...(nextState.sysReqRec || {}) }
     };
@@ -847,6 +870,8 @@
       bullets.push('Play at home in TV mode or on the go in Tabletop and Handheld modes');
     } else if (platform.id === 'xbox') {
       bullets.push('Optimized console performance with cloud saves and achievements');
+    } else if (platform.id === 'ps5') {
+      bullets.push('DualSense haptic feedback, adaptive triggers, and Tempest 3D AudioTech');
     } else {
       bullets.push('Full PC customization with Steam Cloud saves and achievements');
     }
@@ -974,6 +999,14 @@
       online: hasOnline ? 'Online Multiplayer / Co-op' : 'Single Player / Cloud',
       storage: storageHint ? storageHint.replace(/\s*available space/i, '').trim() : 'SSD Required',
       audio: 'Spatial Audio / Dolby Atmos'
+    };
+
+    // PlayStation 5 specs
+    state.ps5Specs = {
+      players: hasLocalCoop ? '1–2 Players' : '1 Player',
+      online: hasOnline ? 'Online Play Optional' : 'Offline Play Enabled',
+      storage: storageHint ? storageHint.replace(/\s*available space/i, '').trim() : 'SSD Required',
+      haptics: 'Vibration & Trigger Effect'
     };
 
     // Show/hide screenshots cleanly based on availability
@@ -1672,6 +1705,18 @@
     bindInput('xb-online', (v) => (state.xboxSpecs.online = v));
     bindInput('xb-storage', (v) => (state.xboxSpecs.storage = v));
     bindInput('xb-audio', (v) => (state.xboxSpecs.audio = v));
+
+    // PlayStation 5 specs
+    bindInput('ps5-badges', (v) => {
+      state.ps5Badges = v
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    });
+    bindInput('ps5-players', (v) => (state.ps5Specs.players = v));
+    bindInput('ps5-online', (v) => (state.ps5Specs.online = v));
+    bindInput('ps5-storage', (v) => (state.ps5Specs.storage = v));
+    bindInput('ps5-haptics', (v) => (state.ps5Specs.haptics = v));
 
     // Steam specs
     bindInput('st-features', (v) => {

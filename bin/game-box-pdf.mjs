@@ -27,6 +27,7 @@ USAGE
 PLATFORMS (--platform)
   switch2   Nintendo Switch 2     206 x 159 mm (8.13 x 6.25 in), 10.5 mm spine
   xbox      Xbox (One / Series X) 272 x 183 mm (10.71 x 7.20 in), 13.5 mm spine
+  ps5       PlayStation 5         272 x 183 mm (10.71 x 7.20 in), 13.5 mm spine
   steam     Steam (PC)            272 x 183 mm (10.71 x 7.20 in), 13.5 mm spine
 
 SHEET MODES (--sheet)
@@ -38,7 +39,7 @@ SHEET MODES (--sheet)
 
 OPTIONS
   -o, --output <path.pdf>   Output PDF path (MUST end in .pdf; image extensions rejected)
-  --platform <id>           switch2 | xbox | steam
+  --platform <id>           switch2 | xbox | ps5 | steam
   --sheet <id>              trim | letter | a4 | legal | tabloid
   --title <text>            Game title (front + spine)
   --subtitle <text>         Optional subtitle

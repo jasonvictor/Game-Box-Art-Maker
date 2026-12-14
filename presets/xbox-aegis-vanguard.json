@@ -53,6 +53,19 @@
       "storage": "72 GB Ultra-Fast SSD",
       "audio": "Dolby Atmos / Windows Sonic"
     },
+    "ps5Badges": [
+      "4K ULTRA HD",
+      "HDR",
+      "DUALSENSE HAPTICS",
+      "3D AUDIO",
+      "120 HZ"
+    ],
+    "ps5Specs": {
+      "players": "1–2 Players",
+      "online": "2–16 Network Players",
+      "storage": "72 GB Minimum SSD",
+      "haptics": "Vibration & Trigger Effect"
+    },
     "steamFeatures": [
       "Single-player",
       "Online Co-op",
@@ -121,6 +134,8 @@
       "switchSpecsStrip": true,
       "xboxBadges": true,
       "xboxSpecsGrid": true,
+      "ps5Badges": true,
+      "ps5SpecsGrid": true,
       "steamFeatures": true,
       "steamSysReq": true,
       "backEsrb": true,

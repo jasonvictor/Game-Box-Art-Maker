@@ -438,6 +438,27 @@ export function inferKnownPublisher(gameName) {
   ];
   if (xboxPatterns.some((re) => re.test(n))) return 'Xbox Game Studios';
 
+  const psPatterns = [
+    /\bgod of war\b/,
+    /\bhorizon zero dawn\b/,
+    /\bhorizon forbidden west\b/,
+    /\bmarvel s spider man\b/,
+    /\bspider man 2\b/,
+    /\bthe last of us\b/,
+    /\buncharted\b/,
+    /\bghost of tsushima\b/,
+    /\bghost of yotei\b/,
+    /\bgran turismo\b/,
+    /\bratchet\b.*\bclank\b/,
+    /\bastro bot\b/,
+    /\bbloodborne\b/,
+    /\bdemon s souls\b/,
+    /\breturnal\b/,
+    /\bhelldivers\b/,
+    /\bstellar blade\b/
+  ];
+  if (psPatterns.some((re) => re.test(n))) return 'Sony Interactive Entertainment';
+
   return '';
 }
 
@@ -636,6 +657,8 @@ function buildCopyPrompt({ title, subtitle, platform, publisher, existingBlurb, 
       ? 'Nintendo Switch 2'
       : platform === 'xbox'
       ? 'Xbox Series X|S & Xbox One'
+      : platform === 'ps5'
+      ? 'PlayStation 5'
       : 'Steam (PC / Steam Deck)';
 
   const toneGuide = {

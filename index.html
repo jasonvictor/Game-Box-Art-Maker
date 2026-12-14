@@ -88,6 +88,15 @@
               </div>
 
               <div class="radio-card-wrap">
+                <input type="radio" id="plat-ps5" name="platform" value="ps5" class="visually-hidden">
+                <label for="plat-ps5" class="platform-card" data-plat="ps5">
+                  <span class="plat-dot plat-dot-ps5"></span>
+                  <span class="plat-title">PlayStation 5</span>
+                  <span class="plat-dims">272 × 183 mm • 13.5 mm spine • Standard DVD / PS5 case</span>
+                </label>
+              </div>
+
+              <div class="radio-card-wrap">
                 <input type="radio" id="plat-steam" name="platform" value="steam" class="visually-hidden">
                 <label for="plat-steam" class="platform-card" data-plat="steam">
                   <span class="plat-dot plat-dot-steam"></span>
@@ -113,6 +122,7 @@
                 <select id="preset-select" name="preset">
                   <option value="switch2-chrono">Switch 2 — Astral Riders</option>
                   <option value="xbox-vanguard">Xbox Series X — Aegis Vanguard</option>
+                  <option value="ps5-eclipse">PlayStation 5 — Eclipse Protocol</option>
                   <option value="steam-clockwork">Steam PC — Neon Sovereign</option>
                 </select>
               </div>
@@ -772,6 +782,54 @@
                         <div class="field">
                           <label for="xb-audio">Audio Tech</label>
                           <input type="text" id="xb-audio" maxlength="28">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- PlayStation 5 Controls -->
+                <div id="spec-pane-ps5" class="platform-spec-pane" hidden>
+                  <div class="toggleable-group">
+                    <div class="field-header-row">
+                      <label for="ps5-badges">Capability Pills (comma-separated)</label>
+                      <label class="vis-chip" for="vis-ps5Badges">
+                        <input type="checkbox" id="vis-ps5Badges" data-vis-key="ps5Badges" checked>
+                        <span>Show</span>
+                      </label>
+                    </div>
+                    <div data-vis-target="ps5Badges">
+                      <input type="text" id="ps5-badges" maxlength="90">
+                    </div>
+                  </div>
+
+                  <div class="toggleable-card">
+                    <div class="field-header-row">
+                      <span class="group-title">Players, Network, Storage &amp; DualSense</span>
+                      <label class="vis-chip" for="vis-ps5SpecsGrid">
+                        <input type="checkbox" id="vis-ps5SpecsGrid" data-vis-key="ps5SpecsGrid" checked>
+                        <span>Show</span>
+                      </label>
+                    </div>
+                    <div class="toggleable-card-body" data-vis-target="ps5SpecsGrid">
+                      <div class="field-row">
+                        <div class="field">
+                          <label for="ps5-players">Players</label>
+                          <input type="text" id="ps5-players" maxlength="28">
+                        </div>
+                        <div class="field">
+                          <label for="ps5-online">Network / Online</label>
+                          <input type="text" id="ps5-online" maxlength="28">
+                        </div>
+                      </div>
+                      <div class="field-row">
+                        <div class="field">
+                          <label for="ps5-storage">Storage Required</label>
+                          <input type="text" id="ps5-storage" maxlength="28">
+                        </div>
+                        <div class="field">
+                          <label for="ps5-haptics">DualSense Features</label>
+                          <input type="text" id="ps5-haptics" maxlength="28">
                         </div>
                       </div>
                     </div>

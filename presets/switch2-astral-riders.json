@@ -53,6 +53,19 @@
       "storage": "48 GB Minimum",
       "audio": "Spatial Audio / Dolby Atmos"
     },
+    "ps5Badges": [
+      "4K ULTRA HD",
+      "HDR",
+      "DUALSENSE HAPTICS",
+      "3D AUDIO",
+      "60 FPS"
+    ],
+    "ps5Specs": {
+      "players": "1 Player",
+      "online": "Online Play Optional",
+      "storage": "60 GB Minimum SSD",
+      "haptics": "Vibration & Trigger Effect"
+    },
     "steamFeatures": [
       "Single-player",
       "Online Co-op",
@@ -122,6 +135,8 @@
       "switchSpecsStrip": true,
       "xboxBadges": true,
       "xboxSpecsGrid": true,
+      "ps5Badges": true,
+      "ps5SpecsGrid": true,
       "steamFeatures": true,
       "steamSysReq": true,
       "backEsrb": true,

@@ -722,6 +722,8 @@ function generateCoverPdfBuffer(rawState, options = {}) {
       ? 'xbox-vanguard'
       : platform.id === 'steam'
       ? 'steam-clockwork'
+      : platform.id === 'ps5'
+      ? 'ps5-eclipse'
       : 'switch2-chrono'
   );
   const state = {
@@ -734,6 +736,7 @@ function generateCoverPdfBuffer(rawState, options = {}) {
     backVisibility: { ...(defaultBase.backVisibility || {}), ...(rawState.backVisibility || {}) },
     switchPlayers: { ...defaultBase.switchPlayers, ...(rawState.switchPlayers || {}) },
     xboxSpecs: { ...defaultBase.xboxSpecs, ...(rawState.xboxSpecs || {}) },
+    ps5Specs: { ...defaultBase.ps5Specs, ...(rawState.ps5Specs || {}) },
     sysReqMin: { ...defaultBase.sysReqMin, ...(rawState.sysReqMin || {}) },
     sysReqRec: { ...defaultBase.sysReqRec, ...(rawState.sysReqRec || {}) }
   };
@@ -784,7 +787,13 @@ function generateCoverPdfBuffer(rawState, options = {}) {
     }
   }
   const topStripColor =
-    platform.id === 'switch2' ? '#E60012' : platform.id === 'xbox' ? '#107C10' : '#66C0F4';
+    platform.id === 'switch2'
+      ? '#E60012'
+      : platform.id === 'xbox'
+      ? '#107C10'
+      : platform.id === 'ps5'
+      ? '#00439C'
+      : '#66C0F4';
   const hasTopBar = vis.topAccentBar !== false;
   if (hasTopBar) {
     c.fillRect(0, 0, panelW, 4.0, topStripColor);
@@ -978,6 +987,49 @@ function generateCoverPdfBuffer(rawState, options = {}) {
           });
         }
       }
+    } else if (platform.id === 'ps5') {
+      const showBadges = vis.ps5Badges !== false;
+      const showGrid = vis.ps5SpecsGrid !== false;
+      if (showBadges || showGrid) {
+        const gh = showBadges && showGrid ? 22.5 : showBadges ? 10.5 : 13.0;
+        const gy = specBottom - gh;
+        c.fillRect(padX, gy, innerW, gh, '#111A2B');
+        c.strokeRect(padX, gy, innerW, gh, '#0070D1', 0.32);
+
+        if (showBadges) {
+          const badges = (state.ps5Badges || ['4K ULTRA HD', 'HDR', 'DUALSENSE HAPTICS', '3D AUDIO']).slice(0, 5);
+          const gap = 1.8;
+          const pw = (innerW - 6 - gap * (badges.length - 1)) / badges.length;
+          const py = showGrid ? gy + 2.4 : gy + 2.0;
+          badges.forEach((b, idx) => {
+            const bx0 = padX + 3 + idx * (pw + gap);
+            c.fillRect(bx0, py, pw, 6.5, '#00439C');
+            const bPt = fitPdfFontPt(b.toUpperCase(), 6.0, 4.4, mmToPt(pw - 1.5), true);
+            c.drawText(b.toUpperCase(), bx0 + pw / 2, py + 4.3, bPt, {
+              bold: true,
+              color: '#FFFFFF',
+              align: 'center'
+            });
+          });
+        }
+
+        if (showGrid) {
+          const cells = [
+            ['PLAYERS', state.ps5Specs?.players || '1 Player'],
+            ['NETWORK', state.ps5Specs?.online || 'Online Play Optional'],
+            ['STORAGE', state.ps5Specs?.storage || '60 GB Minimum SSD'],
+            ['DUALSENSE', state.ps5Specs?.haptics || 'Vibration & Trigger Effect']
+          ];
+          const cw = (innerW - 6) / 4;
+          const baseRowY = showBadges ? gy + 14.5 : gy + 5.0;
+          cells.forEach(([k, v], idx) => {
+            const cx = padX + 3 + cw * idx + cw / 2;
+            c.drawText(k, cx, baseRowY, 5.5, { bold: true, color: '#7DD3FC', align: 'center' });
+            const vPt = fitPdfFontPt(v, 6.2, 4.5, mmToPt(cw - 2), false);
+            c.drawText(v, cx, baseRowY + 4.8, vPt, { color: '#FFFFFF', align: 'center' });
+          });
+        }
+      }
     } else {
       const showChips = vis.steamFeatures !== false;
       const showSysReq = vis.steamSysReq !== false;
@@ -1146,6 +1198,13 @@ function generateCoverPdfBuffer(rawState, options = {}) {
       c.fillRect(spineX, 0, spineW, platform.frontBannerMm, '#107C10');
     }
     c.drawXboxSphere(spineX + spineW / 2, platform.frontBannerMm / 2, 3.8, '#FFFFFF', '#107C10');
+  } else if (platform.id === 'ps5') {
+    c.fillRect(spineX, 0, spineW, platform.frontBannerMm, '#00439C');
+    c.drawText('PS5', spineX + spineW / 2, platform.frontBannerMm / 2 + 2.2, 11.0, {
+      bold: true,
+      color: '#FFFFFF',
+      align: 'center'
+    });
   } else {
     c.drawSteamMark(spineX + spineW / 2, platform.frontBannerMm / 2, 3.8, spineStyle.fg, spineStyle.bg);
   }
@@ -1160,7 +1219,13 @@ function generateCoverPdfBuffer(rawState, options = {}) {
   });
 
   const botSpineText =
-    platform.id === 'switch2' ? 'Nintendo' : platform.id === 'xbox' ? 'SERIES X|S' : 'STEAM PC';
+    platform.id === 'switch2'
+      ? 'Nintendo'
+      : platform.id === 'xbox'
+      ? 'SERIES X|S'
+      : platform.id === 'ps5'
+      ? 'PS5'
+      : 'STEAM PC';
   c.drawRotatedText(botSpineText, spineX + spineW / 2, H - 11.5, -Math.PI / 2, 6.8, {
     bold: true,
     color: spineStyle.fg
@@ -1227,6 +1292,27 @@ function generateCoverPdfBuffer(rawState, options = {}) {
       color: '#FFFFFF',
       align: 'right'
     });
+  } else if (platform.id === 'ps5') {
+    c.fillRect(frontX, 0, panelW, bannerMm, '#FFFFFF');
+    c.fillRect(frontX, bannerMm - 1.55, panelW, 1.55, '#00439C');
+    c.fillRect(frontX + 6.0, 3.3, 11.2, 9.4, '#00439C');
+    c.drawText('PS', frontX + 11.6, 9.6, 9.5, { bold: true, color: '#FFFFFF', align: 'center' });
+    c.drawText('PS5', frontX + 20.5, 10.6, 18.0, { bold: true, color: '#0B1324' });
+    c.drawText('PLAYSTATION 5', frontX + 37.5, 10.1, 7.0, { bold: true, color: '#475569' });
+
+    if (state.frontCallout) {
+      const pillW = Math.min(40, measureHelveticaWidthPt(state.frontCallout.toUpperCase(), 6.5, true) / mmToPt(1) + 5);
+      c.save();
+      c.roundRectPath(frontX + panelW - 5.5 - pillW, 4.8, pillW, 6.8, 3.4);
+      c.setFillHex('#00439C');
+      c.push('f');
+      c.restore();
+      c.drawText(state.frontCallout.toUpperCase(), frontX + panelW - 5.5 - pillW / 2, 9.4, 6.2, {
+        bold: true,
+        color: '#FFFFFF',
+        align: 'center'
+      });
+    }
   } else {
     c.fillRect(frontX, 0, panelW, bannerMm, '#171A21');
     c.fillRect(frontX, bannerMm - 0.7, panelW, 0.7, '#66C0F4');

@@ -82,6 +82,7 @@ fs.mkdirSync(presetDir, { recursive: true });
 const presetFiles = [
   ['switch2-astral-riders.json', 'switch2-chrono'],
   ['xbox-aegis-vanguard.json', 'xbox-vanguard'],
+  ['ps5-eclipse-protocol.json', 'ps5-eclipse'],
   ['steam-neon-sovereign.json', 'steam-clockwork']
 ];
 
@@ -109,6 +110,14 @@ const expectedSpecs = [
     trimW: 272.0,
     trimH: 183.0,
     mediaW: 297.0, // A4 Landscape
+    mediaH: 210.0
+  },
+  {
+    preset: 'presets/ps5-eclipse-protocol.json',
+    out: 'output/ps5-eclipse-protocol.pdf',
+    trimW: 272.0,
+    trimH: 183.0,
+    mediaW: 297.0, // A4 Landscape (matches Steam dimensions)
     mediaH: 210.0
   },
   {
@@ -280,10 +289,11 @@ assert.equal(wikiInfo.genre, 'Action-adventure');
 
 assert.equal(inferKnownPublisher('The Legend of Zelda: Breath of the Wild'), 'Nintendo');
 assert.equal(inferKnownPublisher('Halo Infinite'), 'Xbox Game Studios');
+assert.equal(inferKnownPublisher('God of War Ragnarök'), 'Sony Interactive Entertainment');
 console.log('   ✓ Verified Steam PC specs, ESRB rating, Wikipedia infobox, and franchise publisher parsers');
 
 console.log('6. Verifying back cover element visibility toggles (selective & full hide)...');
-for (const platKey of ['switch2-chrono', 'xbox-vanguard', 'steam-clockwork']) {
+for (const platKey of ['switch2-chrono', 'xbox-vanguard', 'ps5-eclipse', 'steam-clockwork']) {
   const minBack = Specs.createDefaultState(platKey);
   minBack.images.backArt = pngB64;
   minBack.backArtDim = 0;

@@ -110,6 +110,33 @@
       recommendedSheet: 'a4',
       legalDefault:
         '© 2026 Valve Corporation. Steam and the Steam logo are trademarks and/or registered trademarks of Valve Corporation in the U.S. and/or other countries. NOT FOR RESALE.'
+    },
+    ps5: {
+      id: 'ps5',
+      name: 'PlayStation 5',
+      shortName: 'PS5',
+      widthMm: 272.0,
+      heightMm: 183.0,
+      spineMm: 13.5,
+      panelMm: 129.25, // (272.0 - 13.5) / 2
+      displayInches: '10.71 × 7.20 in',
+      canvasWidth: 3212,
+      canvasHeight: 2161,
+      spinePx: 160,
+      panelPx: 1526, // (3212 - 160) / 2
+      brandColor: '#00439C',
+      brandSecondary: '#0070D1',
+      backBgDefault: '#0D1322',
+      frontBannerMm: 17.5,
+      spineStyles: [
+        { id: 'white', label: 'PS5 Retail White (#F7F9FC)', bg: '#F7F9FC', fg: '#0B1324' },
+        { id: 'blue', label: 'PlayStation Blue (#00439C)', bg: '#00439C', fg: '#FFFFFF' },
+        { id: 'dark', label: 'Midnight Black (#141821)', bg: '#141821', fg: '#FFFFFF' }
+      ],
+      defaultSpineStyle: 'white',
+      recommendedSheet: 'a4',
+      legalDefault:
+        '© 2026 Publisher Inc. All rights reserved. "PlayStation", "PS5", and the PlayStation Family Mark are registered trademarks of Sony Interactive Entertainment Inc. Digital gift edition.'
     }
   };
 
@@ -392,6 +419,13 @@
           storage: '48 GB Minimum',
           audio: 'Spatial Audio / Dolby Atmos'
         },
+        ps5Badges: ['4K ULTRA HD', 'HDR', 'DUALSENSE HAPTICS', '3D AUDIO', '60 FPS'],
+        ps5Specs: {
+          players: '1 Player',
+          online: 'Online Play Optional',
+          storage: '60 GB Minimum SSD',
+          haptics: 'Vibration & Trigger Effect'
+        },
         steamFeatures: [
           'Single-player',
           'Online Co-op',
@@ -482,6 +516,13 @@
           storage: '72 GB Ultra-Fast SSD',
           audio: 'Dolby Atmos / Windows Sonic'
         },
+        ps5Badges: ['4K ULTRA HD', 'HDR', 'DUALSENSE HAPTICS', '3D AUDIO', '120 HZ'],
+        ps5Specs: {
+          players: '1–2 Players',
+          online: '2–16 Network Players',
+          storage: '72 GB Minimum SSD',
+          haptics: 'Vibration & Trigger Effect'
+        },
         steamFeatures: [
           'Single-player',
           'Online Co-op',
@@ -571,6 +612,13 @@
           storage: '55 GB SSD',
           audio: 'Spatial 3D Audio'
         },
+        ps5Badges: ['4K ULTRA HD', 'HDR', 'DUALSENSE HAPTICS', '3D AUDIO'],
+        ps5Specs: {
+          players: '1 Player',
+          online: 'PS Plus Optional',
+          storage: '55 GB Minimum SSD',
+          haptics: 'Vibration & Trigger Effect'
+        },
         steamFeatures: [
           'Single-player',
           'Steam Achievements',
@@ -613,6 +661,101 @@
         backArtTransform: { zoom: 1.0, offsetX: 0, offsetY: 0 },
         backArtDim: 0.72
       }
+    },
+    'ps5-eclipse': {
+      id: 'ps5-eclipse',
+      label: 'PlayStation 5 — Eclipse Protocol',
+      state: {
+        platform: 'ps5',
+        sheetSize: 'a4',
+        includeCropMarks: true,
+        includeFoldGuides: true,
+        includeScaleRuler: true,
+        title: 'ECLIPSE PROTOCOL',
+        subtitle: 'VALKYRIE DESCENT',
+        editionBadge: 'PLAYSTATION 5 EDITION',
+        frontCallout: '',
+        publisher: 'VALKYRIE STUDIOS',
+        developer: 'SOLARIS INTERACTIVE',
+        artTheme: 'golden-myth',
+        accentColor: '#38BDF8',
+        titlePosition: 'bottom',
+        titleScale: 1.0,
+        showFrontTitle: true,
+        spineStyle: 'white',
+        spineOrientation: 'top-down',
+        esrb: 'T',
+        esrbDescriptors: 'Fantasy Violence, Mild Blood, Language',
+        esrbInteract: 'In-Game Purchases',
+        backHeadline: 'ASCEND THROUGH THE SHATTERED CITADEL',
+        backBlurb:
+          'Wield celestial armaments and feel every clash through DualSense adaptive triggers. Explore sunlit floating ruins, master fluid aerial combat, and restore the fallen starlight beacons across a vast mythic realm.',
+        features: [
+          'Crisp 4K visuals with 60 FPS Performance Mode and Ray Tracing',
+          'Full DualSense haptic feedback and adaptive trigger tension',
+          'Tempest 3D AudioTech and ultra-fast SSD realm transitions'
+        ],
+        screenshotCaptions: [
+          'Citadel Skyway Crossing',
+          'Celestial Forge Combat',
+          'Guardian of the Rift'
+        ],
+        switchPlayers: { tv: '1', tabletop: '1', handheld: '1' },
+        switchSpecs: 'Pro Controller Compatible  •  Save Data Cloud  •  42 GB',
+        xboxBadges: ['4K ULTRA HD', 'HDR10', '60 FPS+', 'CLOUD SAVES'],
+        xboxSpecs: {
+          players: 'Single Player',
+          online: 'Cloud Leaderboards',
+          storage: '68 GB SSD',
+          audio: 'Spatial 3D Audio'
+        },
+        ps5Badges: ['4K ULTRA HD', 'HDR', 'DUALSENSE HAPTICS', '3D AUDIO', '60 FPS'],
+        ps5Specs: {
+          players: '1 Player',
+          online: 'Online Play Optional',
+          storage: '68 GB Minimum SSD',
+          haptics: 'Vibration & Trigger Effect'
+        },
+        steamFeatures: [
+          'Single-player',
+          'Steam Achievements',
+          'Full Controller Support',
+          'Steam Cloud'
+        ],
+        steamDeckStatus: 'PLAYABLE',
+        sysReqMin: {
+          os: 'Windows 10/11 64-bit',
+          cpu: 'Intel Core i5-10600K / Ryzen 5 5600',
+          ram: '16 GB RAM',
+          gpu: 'GeForce RTX 2060 Super / RX 6600',
+          storage: '68 GB SSD available space'
+        },
+        sysReqRec: {
+          os: 'Windows 11 64-bit',
+          cpu: 'Intel Core i7-12700K / Ryzen 7 5800X',
+          ram: '16 GB RAM',
+          gpu: 'GeForce RTX 3070 / RX 6800 XT',
+          storage: '68 GB NVMe SSD'
+        },
+        giftMode: 'barcode',
+        giftTo: '',
+        giftFrom: '',
+        giftCode: 'XXXX-XXXX-XXXX',
+        giftBadgeText: 'DIGITAL GIFT EDITION — REDEEM ON PS STORE',
+        barcodeDigits: '711719541288',
+        legalText: PLATFORMS.ps5.legalDefault,
+        images: {
+          frontArt: null,
+          backArt: null,
+          titleLogo: null,
+          screen1: null,
+          screen2: null,
+          screen3: null
+        },
+        frontArtTransform: { zoom: 1.0, offsetX: 0, offsetY: 0, dim: 0.22 },
+        backArtTransform: { zoom: 1.0, offsetX: 0, offsetY: 0 },
+        backArtDim: 0.72
+      }
     }
   };
 
@@ -637,6 +780,8 @@
     switchSpecsStrip: true,
     xboxBadges: true,
     xboxSpecsGrid: true,
+    ps5Badges: true,
+    ps5SpecsGrid: true,
     steamFeatures: true,
     steamSysReq: true,
     // Tab 6: Gift Code Pass, Barcode, Back ESRB & Legal
