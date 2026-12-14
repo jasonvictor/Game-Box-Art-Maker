@@ -467,29 +467,51 @@
     ctx.lineWidth = Math.max(1.5, h * 0.02);
     ctx.strokeRect(sx, sy, symbolW, innerH);
 
-    // Rating label in top bar
+    // Rating label in top bar (strictly fitted to symbolW)
     ctx.fillStyle = '#FFFFFF';
-    const topFontPx = Math.min(topBarH * 0.66, (symbolW * 1.45) / Math.max(5, rating.label.length));
-    ctx.font = `800 ${Math.max(7, Math.round(topFontPx))}px ${FONT_SANS}`;
+    let topFontPx = Math.max(6, Math.round(topBarH * 0.64));
+    ctx.font = `800 ${topFontPx}px ${FONT_SANS}`;
+    const maxTopW = symbolW * 0.88;
+    const topMeasuredW = ctx.measureText(rating.label).width;
+    if (topMeasuredW > maxTopW && topMeasuredW > 0) {
+      topFontPx = Math.max(5.5, topFontPx * (maxTopW / topMeasuredW));
+      ctx.font = `800 ${topFontPx.toFixed(1)}px ${FONT_SANS}`;
+    }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(rating.label, sx + symbolW / 2, sy + topBarH / 2);
 
-    // Bold tilted ESRB symbol in center white box
+    // Bold tilted ESRB symbol in center white box (strictly fitted to both symbolW & midH)
     ctx.save();
+    ctx.beginPath();
+    ctx.rect(sx + 1, sy + topBarH + 1, Math.max(1, symbolW - 2), Math.max(1, midH - 2));
+    ctx.clip();
     ctx.translate(sx + symbolW / 2, sy + topBarH + midH / 2);
     ctx.rotate(-0.14);
     ctx.fillStyle = '#000000';
-    const symScale = rating.shortSymbol.length > 2 ? 0.52 : rating.shortSymbol.length === 2 ? 0.68 : 0.84;
-    ctx.font = `900 ${Math.round(midH * symScale)}px ${FONT_SANS}`;
+    const symScale = rating.shortSymbol.length > 2 ? 0.56 : rating.shortSymbol.length === 2 ? 0.68 : 0.84;
+    let symFontPx = Math.max(8, Math.round(midH * symScale));
+    ctx.font = `900 ${symFontPx}px ${FONT_SANS}`;
+    const maxSymW = symbolW * 0.82;
+    const symMeasuredW = ctx.measureText(rating.shortSymbol).width;
+    if (symMeasuredW > maxSymW && symMeasuredW > 0) {
+      symFontPx = Math.max(8, Math.floor(symFontPx * (maxSymW / symMeasuredW)));
+      ctx.font = `900 ${symFontPx}px ${FONT_SANS}`;
+    }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(rating.shortSymbol, 0, midH * 0.04);
+    ctx.fillText(rating.shortSymbol, 0, midH * 0.03);
     ctx.restore();
 
-    // Bottom "ESRB" bar
+    // Bottom "ESRB" bar (strictly fitted to symbolW)
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = `900 ${Math.max(7, Math.round(botBarH * 0.72))}px ${FONT_SANS}`;
+    let botFontPx = Math.max(6, Math.round(botBarH * 0.72));
+    ctx.font = `900 ${botFontPx}px ${FONT_SANS}`;
+    const botMeasuredW = ctx.measureText('ESRB').width;
+    if (botMeasuredW > symbolW * 0.86 && botMeasuredW > 0) {
+      botFontPx = Math.max(5.5, botFontPx * ((symbolW * 0.86) / botMeasuredW));
+      ctx.font = `900 ${botFontPx.toFixed(1)}px ${FONT_SANS}`;
+    }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('ESRB', sx + symbolW / 2, sy + topBarH + midH + botBarH / 2);

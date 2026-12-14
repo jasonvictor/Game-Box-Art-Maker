@@ -651,24 +651,32 @@ class InsertPdfCanvas {
     this.fillRect(sx, sy + topH + midH, symW, botH, '#000000');
     this.strokeRect(sx, sy, symW, innerH, '#000000', 0.25);
 
-    const topPt = fitPdfFontPt(rating.label, mmToPt(topH * 0.62), 4.2, mmToPt(symW - 0.8), true);
+    const topPt = fitPdfFontPt(rating.label, mmToPt(topH * 0.62), 3.0, mmToPt(symW * 0.88), true);
     this.drawText(rating.label, sx + symW / 2, sy + topH * 0.74, topPt, {
       bold: true,
       color: '#FFFFFF',
       align: 'center'
     });
 
-    const symScale = rating.shortSymbol.length > 2 ? 0.46 : rating.shortSymbol.length === 2 ? 0.60 : 0.76;
+    const symScale = rating.shortSymbol.length > 2 ? 0.54 : rating.shortSymbol.length === 2 ? 0.64 : 0.78;
+    const symPt = fitPdfFontPt(
+      rating.shortSymbol,
+      mmToPt(midH * symScale),
+      5.0,
+      mmToPt(symW * 0.82),
+      true
+    );
     this.drawRotatedText(
       rating.shortSymbol,
       sx + symW / 2,
       sy + topH + midH * 0.52,
       0.13,
-      mmToPt(midH * symScale),
+      symPt,
       { bold: true, color: '#000000' }
     );
 
-    this.drawText('ESRB', sx + symW / 2, sy + topH + midH + botH * 0.76, mmToPt(botH * 0.66), {
+    const botPt = fitPdfFontPt('ESRB', mmToPt(botH * 0.66), 3.5, mmToPt(symW * 0.86), true);
+    this.drawText('ESRB', sx + symW / 2, sy + topH + midH + botH * 0.76, botPt, {
       bold: true,
       color: '#FFFFFF',
       align: 'center'
