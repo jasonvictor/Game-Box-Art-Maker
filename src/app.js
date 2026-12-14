@@ -1029,8 +1029,10 @@
       };
       el('autofill-source-badge').textContent = srcMap[meta?.source] || 'Auto-Filled';
       el('autofill-publisher').textContent = state.publisher || 'Not listed (editable in Step 4)';
-      el('autofill-esrb').textContent =
-        meta?.esrb?.rating ? `${state.esrb} — ${state.esrbDescriptors || 'Rated'}` : 'RP (editable in Step 4)';
+      const esrbSuffix = meta?.esrb?.source === 'estimated' ? ' (est.)' : '';
+      el('autofill-esrb').textContent = meta?.esrb?.rating
+        ? `${state.esrb}${esrbSuffix} — ${state.esrbDescriptors || 'Rated'}`
+        : 'RP (editable in Step 4)';
       el('autofill-art-counts').textContent =
         `${assetsData.frontCovers.length} front • ${assetsData.backHeroes.length} back • ${assetsData.screenshots.length} shots`;
       summary.hidden = false;

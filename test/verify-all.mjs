@@ -253,6 +253,10 @@ console.log('5c. Verifying game metadata parsers (ESRB, PC specs, Wikipedia info
 const {
   parseSteamPcRequirements,
   parseSteamEsrb,
+  parseSteamEsrbEstimate,
+  parseWikidataEsrb,
+  stripTitleYear,
+  pickBestWikipediaHit,
   parseWikipediaInfobox,
   inferKnownPublisher
 } = await import('../server.mjs');
@@ -276,6 +280,45 @@ const parsedEsrb = parseSteamEsrb({
 assert.equal(parsedEsrb.rating, 'T');
 assert.equal(parsedEsrb.descriptors, 'Fantasy Violence, Mild Blood');
 assert.equal(parsedEsrb.interact, 'In-Game Purchases');
+assert.equal(parsedEsrb.source, 'steam');
+
+const wdEsrb = parseWikidataEsrb({
+  P852: [
+    { rank: 'deprecated', mainsnak: { datavalue: { value: { id: 'Q14864333' } } } },
+    {
+      rank: 'normal',
+      mainsnak: { datavalue: { value: { id: 'Q14864329' } } },
+      qualifiers: {
+        P7367: [{ datavalue: { value: { id: 'Q60316461' } } }]
+      }
+    }
+  ]
+});
+assert.equal(wdEsrb.rating, 'E10+');
+assert.equal(wdEsrb.source, 'wikidata');
+assert.deepEqual(wdEsrb.descriptorIds, ['Q60316461']);
+
+assert.deepEqual(stripTitleYear('God of War (2018)'), { cleanName: 'God of War', titleYear: 2018 });
+const bestGowHit = pickBestWikipediaHit(
+  [
+    { title: 'God of War video game collections' },
+    { title: 'God of War (franchise)' },
+    { title: 'God of War (2018 video game)' },
+    { title: 'God of War (2005 video game)' }
+  ],
+  'God of War (2018)',
+  2018
+);
+assert.equal(bestGowHit.title, 'God of War (2018 video game)');
+
+const estPegi = parseSteamEsrbEstimate({ pegi: { rating: '18', descriptors: 'Violence\nBad Language' } });
+assert.equal(estPegi.rating, 'M');
+assert.equal(estPegi.descriptors, 'Violence, Bad Language');
+assert.equal(estPegi.source, 'estimated');
+
+const estAge = parseSteamEsrbEstimate({}, 13);
+assert.equal(estAge.rating, 'T');
+assert.equal(estAge.source, 'estimated');
 
 const wikiInfo = parseWikipediaInfobox(`{{Infobox video game
 | title = The Legend of Zelda: Tears of the Kingdom

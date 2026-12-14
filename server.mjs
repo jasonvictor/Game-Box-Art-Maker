@@ -281,6 +281,54 @@ function normalizeTitleKey(str) {
     .trim();
 }
 
+export function stripTitleYear(gameName) {
+  const raw = String(gameName || '').trim();
+  const m = raw.match(/^(.*?)\s*\(((?:19|20)\d{2})\)\s*$/);
+  if (m && m[1].trim()) {
+    return { cleanName: m[1].trim(), titleYear: Number(m[2]) };
+  }
+  return { cleanName: raw, titleYear: null };
+}
+
+export function pickBestWikipediaHit(hits, gameName, releaseYear = null) {
+  if (!Array.isArray(hits) || !hits.length) return null;
+  const { cleanName, titleYear } = stripTitleYear(gameName);
+  const year = releaseYear || titleYear;
+  const target = normalizeTitleKey(cleanName);
+  if (!target) return hits[0];
+
+  const badArticleRe =
+    /\b(collections?|franchise|series|list of|soundtrack|music of|characters?|film|television|tv series|novel|comic|disambiguation|discography)\b/i;
+
+  let bestHit = null;
+  let bestScore = -Infinity;
+
+  for (let i = 0; i < hits.length; i++) {
+    const h = hits[i];
+    const title = String(h?.title || '');
+    const norm = normalizeTitleKey(title);
+    let score = -i; // slight tie-breaker for Wikipedia's own ranking
+
+    if (year && norm === `${target} ${year} video game`) score += 160;
+    else if (norm === `${target} video game`) score += 125;
+    else if (norm === target) score += 100;
+    else if (norm.startsWith(`${target} `)) score += 35;
+    else if (norm.includes(target)) score += 15;
+    else score -= 40;
+
+    if (year && title.includes(`(${year}`)) score += 80;
+    if (/\(video game\)/i.test(title) || /\(\d{4}\s+video game\)/i.test(title)) score += 50;
+    if (badArticleRe.test(title)) score -= 140;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestHit = h;
+    }
+  }
+
+  return bestHit || hits[0];
+}
+
 function extractReleaseYear(dateStr, unixSeconds) {
   const match = String(dateStr || '').match(/\b(19\d{2}|20\d{2})\b/);
   if (match) return Number(match[1]);
@@ -329,12 +377,20 @@ export function parseSteamEsrb(ratings) {
   const map = {
     e: 'E',
     ec: 'E',
+    everyone: 'E',
+    'early childhood': 'E',
     e10: 'E10+',
     'e10+': 'E10+',
+    'everyone 10+': 'E10+',
     t: 'T',
+    teen: 'T',
     m: 'M',
+    mature: 'M',
+    'mature 17+': 'M',
     ao: 'M',
-    rp: 'RP'
+    'adults only': 'M',
+    rp: 'RP',
+    'rating pending': 'RP'
   };
   const rating = map[raw];
   if (!rating) return null;
@@ -353,7 +409,90 @@ export function parseSteamEsrb(ratings) {
     .join(', ')
     .slice(0, 60);
 
-  return { rating, descriptors, interact };
+  return { rating, descriptors, interact, source: 'steam' };
+}
+
+export function parseSteamEsrbEstimate(ratings, requiredAge = 0) {
+  const cleanDesc = (raw) =>
+    String(raw || '')
+      .split(/\r?\n|,/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .join(', ')
+      .slice(0, 120);
+
+  const pegi = ratings?.pegi;
+  if (pegi?.rating) {
+    const p = Number(String(pegi.rating).replace(/\D+/g, ''));
+    const rating =
+      p >= 18 ? 'M' : p >= 12 ? 'T' : p >= 7 ? 'E10+' : p > 0 ? 'E' : null;
+    if (rating) {
+      return { rating, descriptors: cleanDesc(pegi.descriptors), interact: '', source: 'estimated' };
+    }
+  }
+
+  const usk = ratings?.usk;
+  if (usk?.rating !== undefined && usk?.rating !== null && usk?.rating !== '') {
+    const u = Number(String(usk.rating).replace(/\D+/g, ''));
+    if (!Number.isNaN(u)) {
+      const rating = u >= 18 ? 'M' : u >= 12 ? 'T' : u >= 6 ? 'E10+' : 'E';
+      return { rating, descriptors: cleanDesc(usk.descriptors), interact: '', source: 'estimated' };
+    }
+  }
+
+  const cero = ratings?.cero;
+  if (cero?.rating) {
+    const c = String(cero.rating).toLowerCase().trim();
+    const ceroMap = { a: 'E', b: 'E10+', c: 'T', d: 'M', z: 'M' };
+    if (ceroMap[c]) {
+      return {
+        rating: ceroMap[c],
+        descriptors: cleanDesc(cero.descriptors),
+        interact: '',
+        source: 'estimated'
+      };
+    }
+  }
+
+  const age = Number(requiredAge) || 0;
+  if (age >= 17) return { rating: 'M', descriptors: '', interact: '', source: 'estimated' };
+  if (age >= 13) return { rating: 'T', descriptors: '', interact: '', source: 'estimated' };
+  if (age >= 10) return { rating: 'E10+', descriptors: '', interact: '', source: 'estimated' };
+
+  return null;
+}
+
+const WIKIDATA_ESRB_MAP = {
+  Q14864327: 'E', // Early Childhood (EC)
+  Q14864328: 'E', // Everyone (E)
+  Q14864329: 'E10+', // Everyone 10+ (E10+)
+  Q14864330: 'T', // Teen (T)
+  Q14864331: 'M', // Mature 17+ (M)
+  Q14864332: 'M', // Adults Only 18+ (AO)
+  Q14864333: 'RP' // Rating Pending (RP)
+};
+
+export function parseWikidataEsrb(claims) {
+  const list = Array.isArray(claims?.P852) ? claims.P852 : [];
+  if (!list.length) return null;
+
+  const usable = list
+    .filter((st) => st?.rank !== 'deprecated')
+    .sort((a, b) => (a?.rank === 'preferred' ? -1 : b?.rank === 'preferred' ? 1 : 0));
+
+  for (const st of usable) {
+    const qid = st?.mainsnak?.datavalue?.value?.id;
+    const rating = qid ? WIKIDATA_ESRB_MAP[qid] : null;
+    if (rating) {
+      const descQuals = Array.isArray(st?.qualifiers?.P7367) ? st.qualifiers.P7367 : [];
+      const descriptorIds = descQuals
+        .map((q) => q?.datavalue?.value?.id)
+        .filter((id) => typeof id === 'string' && /^Q\d+$/.test(id))
+        .slice(0, 6);
+      return { rating, descriptors: '', interact: '', source: 'wikidata', descriptorIds };
+    }
+  }
+  return null;
 }
 
 function cleanWikiValue(raw) {
@@ -463,7 +602,8 @@ export function inferKnownPublisher(gameName) {
 }
 
 async function searchSteamAppIdByName(gameName) {
-  const q = String(gameName || '').trim();
+  const { cleanName } = stripTitleYear(gameName);
+  const q = cleanName || String(gameName || '').trim();
   if (!q) return null;
   try {
     const res = await httpsGetBuffer(
@@ -490,30 +630,41 @@ async function searchSteamAppIdByName(gameName) {
   }
 }
 
-async function fetchOptionalWikipediaGameMeta(gameName) {
-  const q = String(gameName || '').trim();
+const WIKIMEDIA_HEADERS = {
+  'User-Agent': 'GameBoxMaker/1.2 (https://github.com/Game-Box-Maker; local-studio)'
+};
+const wikiMetaCache = new Map();
+const wikidataEsrbCache = new Map();
+
+async function fetchOptionalWikipediaGameMeta(gameName, releaseYear = null) {
+  const { cleanName, titleYear } = stripTitleYear(gameName);
+  const year = releaseYear || titleYear;
+  const q = cleanName || String(gameName || '').trim();
   if (!q) return null;
+
+  const cacheKey = `${normalizeTitleKey(q)}|${year || ''}`;
+  if (wikiMetaCache.has(cacheKey)) return wikiMetaCache.get(cacheKey);
+
   try {
+    const searchQuery = year ? `${q} ${year} video game` : `${q} video game`;
     const searchUrl =
       `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
-        `${q} video game`
-      )}&srlimit=3&format=json`;
-    const sRes = await httpsGetBuffer(searchUrl, {}, 3500);
+        searchQuery
+      )}&srlimit=6&format=json`;
+    const sRes = await httpsGetBuffer(searchUrl, WIKIMEDIA_HEADERS, 3500);
     if (sRes.status !== 200) return null;
     const sJson = JSON.parse(sRes.buffer.toString('utf8'));
     const hits = sJson?.query?.search || [];
     if (!hits.length) return null;
 
-    const target = normalizeTitleKey(q);
-    const best =
-      hits.find((h) => normalizeTitleKey(h.title).includes(target)) || hits[0];
+    const best = pickBestWikipediaHit(hits, gameName, year);
     if (!best?.title) return null;
 
     const pageUrl =
-      `https://en.wikipedia.org/w/api.php?action=query&prop=extracts|revisions&exintro=1&explaintext=1&exsentences=2&rvprop=content&rvsection=0&format=json&titles=${encodeURIComponent(
+      `https://en.wikipedia.org/w/api.php?action=query&prop=extracts|revisions|pageprops&ppprop=wikibase_item&exintro=1&explaintext=1&exsentences=2&rvprop=content&rvsection=0&format=json&titles=${encodeURIComponent(
         best.title
       )}`;
-    const pRes = await httpsGetBuffer(pageUrl, {}, 3500);
+    const pRes = await httpsGetBuffer(pageUrl, WIKIMEDIA_HEADERS, 3500);
     if (pRes.status !== 200) return null;
     const pJson = JSON.parse(pRes.buffer.toString('utf8'));
     const pages = pJson?.query?.pages || {};
@@ -527,12 +678,71 @@ async function fetchOptionalWikipediaGameMeta(gameName) {
       .trim()
       .slice(0, 360);
 
-    return {
+    const result = {
       publisher: info.publisher || '',
       developer: info.developer || '',
       genres: info.genre ? [info.genre] : [],
-      shortDescription
+      shortDescription,
+      wikibaseItem: String(page.pageprops?.wikibase_item || '').trim()
     };
+    wikiMetaCache.set(cacheKey, result);
+    return result;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchOptionalWikidataEsrb(wikibaseItem) {
+  const qid = String(wikibaseItem || '').trim();
+  if (!/^Q\d+$/.test(qid)) return null;
+  if (wikidataEsrbCache.has(qid)) return wikidataEsrbCache.get(qid);
+
+  try {
+    const res = await httpsGetBuffer(
+      `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(
+        qid
+      )}&props=claims&format=json`,
+      WIKIMEDIA_HEADERS,
+      3500
+    );
+    if (res.status !== 200) return null;
+    const json = JSON.parse(res.buffer.toString('utf8'));
+    const claims = json?.entities?.[qid]?.claims;
+    const parsed = parseWikidataEsrb(claims);
+    if (!parsed) return null;
+
+    let descriptors = '';
+    if (parsed.descriptorIds?.length) {
+      try {
+        const lRes = await httpsGetBuffer(
+          `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(
+            parsed.descriptorIds.join('|')
+          )}&props=labels&languages=en&format=json`,
+          WIKIMEDIA_HEADERS,
+          3000
+        );
+        if (lRes.status === 200) {
+          const lJson = JSON.parse(lRes.buffer.toString('utf8'));
+          const entities = lJson?.entities || {};
+          descriptors = parsed.descriptorIds
+            .map((id) => entities[id]?.labels?.en?.value || '')
+            .filter(Boolean)
+            .join(', ')
+            .slice(0, 120);
+        }
+      } catch {
+        // descriptors are optional
+      }
+    }
+
+    const result = {
+      rating: parsed.rating,
+      descriptors,
+      interact: '',
+      source: 'wikidata'
+    };
+    wikidataEsrbCache.set(qid, result);
+    return result;
   } catch {
     return null;
   }
@@ -569,6 +779,7 @@ async function fetchOptionalSteamStoreDetails(steamAppId, fallbackTitle = '') {
       genres: Array.isArray(d.genres) ? d.genres.map((g) => g.description).filter(Boolean) : [],
       categories: Array.isArray(d.categories) ? d.categories.map((c) => c.description).filter(Boolean) : [],
       esrb: parseSteamEsrb(d.ratings),
+      esrbEstimate: parseSteamEsrbEstimate(d.ratings, d.required_age),
       pcRequirements: {
         min: parseSteamPcRequirements(d.pc_requirements?.minimum),
         rec: parseSteamPcRequirements(d.pc_requirements?.recommended)
@@ -1001,14 +1212,29 @@ async function handleApiRequest(req, res, reqUrl) {
       const logos = sortByBest(normalize(logosRes.data, 'logo'));
 
       const gameName = gameRes?.data?.name || '';
+      const sgdbReleaseYear = extractReleaseYear('', gameRes?.data?.release_date);
       const steamEntries = gameRes?.data?.external_platform_data?.steam;
       const steamAppId =
         Array.isArray(steamEntries) && steamEntries[0]?.id ? steamEntries[0].id : null;
       const steamDetails = await fetchOptionalSteamStoreDetails(steamAppId, gameName);
 
       let wikiMeta = null;
-      if (gameName && (!steamDetails?.publishers?.[0] || !steamDetails?.shortDescription)) {
-        wikiMeta = await fetchOptionalWikipediaGameMeta(gameName);
+      if (
+        gameName &&
+        (!steamDetails?.publishers?.[0] || !steamDetails?.shortDescription || !steamDetails?.esrb)
+      ) {
+        wikiMeta = await fetchOptionalWikipediaGameMeta(
+          gameName,
+          sgdbReleaseYear || steamDetails?.releaseYear || null
+        );
+      }
+
+      let resolvedEsrb = steamDetails?.esrb || null;
+      if (!resolvedEsrb && wikiMeta?.wikibaseItem) {
+        resolvedEsrb = await fetchOptionalWikidataEsrb(wikiMeta.wikibaseItem);
+      }
+      if (!resolvedEsrb && steamDetails?.esrbEstimate) {
+        resolvedEsrb = steamDetails.esrbEstimate;
       }
 
       const publisher =
@@ -1057,7 +1283,7 @@ async function handleApiRequest(req, res, reqUrl) {
           shortDescription,
           genres,
           categories: steamDetails?.categories || [],
-          esrb: steamDetails?.esrb || null,
+          esrb: resolvedEsrb,
           pcRequirements: steamDetails?.pcRequirements || null,
           source: metaSource
         },
