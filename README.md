@@ -30,11 +30,11 @@ No `npm install` or external packages are required — only **Node.js 18+**.
 3. **Open the Studio in Your Browser:**
    Visit **http://127.0.0.1:4173**
 
-4. **Build & Export Your Printable Cover:**
-   - **Pick Platform & Paper Sheet** in Section 1 (`Nintendo Switch 2`, `Xbox`, or `Steam PC`, plus `US Letter`, `A4`, `US Legal`, or `Exact Trim`).
-   - Click **Search SteamGridDB** in the top bar to search a game, auto-fill the title/subtitle, and assign **Front Box Art**, **Back Key Art / Heroes**, **Clear Title Logos**, and **Screenshots** in one click — or drag and drop your own images.
-   - Customize back blurb, ESRB rating, platform specs, and your **Digital Gift Code / To & From** pass.
-   - Click **Download 100%-Scale PDF** and print at **100% / Actual Size** (verify the printed `50 mm` scale check bar before trimming).
+4. **Build & Export Your Printable Cover (4-Step Guided Flow):**
+   - **Step 1 — Platform:** Pick `Nintendo Switch 2`, `Xbox (One / Series X)`, `PlayStation 5`, or `Steam (PC)`. Physical dimensions, spine width, and recommended paper sheet update automatically.
+   - **Step 2 — Find Game:** Search **SteamGridDB** directly inside the sidebar to automatically populate title, publisher, legal text, ESRB rating, back blurb, platform specs, and top-ranked cover artwork.
+   - **Step 3 — Pick Artwork:** Swap **Front Box Art**, **Back Key Art / Heroes**, **Clear Title Logos**, and **Screenshots** in one click, drag directly on the live preview to reposition front or back art, or drop in your own local images.
+   - **Step 4 — Details & Print:** Fine-tune copy, specs, **UPC-A Barcode** (default) or **Digital Gift Code Pass**, and paper sheet settings, then click **Download 100%-Scale PDF** and print at **100% / Actual Size** (verify the printed `50 mm` scale check bar before trimming).
 
 ---
 
@@ -44,6 +44,7 @@ No `npm install` or external packages are required — only **Node.js 18+**.
 | --- | --- | --- | --- | --- |
 | **Nintendo Switch 2** | `206 × 159 mm` (`8.13 × 6.25 in`) | `10.5 mm` (`124 px`) | `2438 × 1875 px` | `97.75 \| 10.50 \| 97.75 mm` |
 | **Xbox (One / Series X)** | `272 × 183 mm` (`10.71 × 7.20 in`) | `13.5 mm` (`160 px`) | `3212 × 2161 px` | `129.25 \| 13.50 \| 129.25 mm` |
+| **PlayStation 5** | `272 × 183 mm` (`10.71 × 7.20 in`) | `13.5 mm` (`160 px`) | `3212 × 2161 px` | `129.25 \| 13.50 \| 129.25 mm` |
 | **Steam (PC)** | `272 × 183 mm` (`10.71 × 7.20 in`) | `13.5 mm` (`160 px`) | `3212 × 2161 px` | `129.25 \| 13.50 \| 129.25 mm` |
 
 ---
@@ -58,22 +59,23 @@ npm start
 ```
 
 ### SteamGridDB Integration
-1. Click **Search SteamGridDB** in the top bar (or **Find Game** in Section 2).
-2. Paste your free SteamGridDB API key from `https://www.steamgriddb.com/profile/preferences/api` (saved locally in `localStorage`, or set `STEAMGRIDDB_API_KEY=...` in `.env`).
-3. Type any game name to auto-fill the **Game Title & Subtitle**, then browse and one-click assign:
+1. In **Step 2 (Game)**, paste your free SteamGridDB API key from `https://www.steamgriddb.com/profile/preferences/api` (saved locally in `localStorage`, or set `STEAMGRIDDB_API_KEY=...` in `.env`).
+2. Search any game title and click a match to automatically default the **Title & Subtitle**, **Publisher**, **Legal Fine Print**, **ESRB Rating**, **Back Copy**, **Platform Specs**, and top-ranked artwork.
+3. In **Step 3 (Artwork)**, browse and one-click swap:
    - **Front Box Art** (`Grids — Vertical` e.g. `600×900`) → `Front Key Art`
-   - **Back Key Art & Heroes** (`Heroes` `1920×620` / `3840×1240` + wide capsules) → `Back Key Art (Full Backdrop)` (with a live **Back Art Readability Scrim** slider) or `Shot 1–3`
+   - **Back Key Art & Heroes** (`Heroes` `1920×620` / `3840×1240` + wide capsules) → `Back Key Art (Full Backdrop)` (with live drag-to-pan, zoom, and **Back Scrim** sliders)
    - **Clear Title Logos** (`Transparent PNG`) → `Title Logo PNG`
-   - **16:9 Screenshots & Steam Metadata** → Official 16:9 screenshots plus one-click **Import Steam Description & Publisher** when linked to a Steam App ID.
+   - **16:9 Screenshots** → Official Steam Store screenshots (`Shot 1–3`) when available.
 
 ### Studio Features
 - **Live 300 DPI Full-Wrap Canvas** with instant switching between **Full Wrap Spread**, **Front Cover**, **Spine**, and **Back Cover** zoom views, plus a non-printing **Fold & 5 mm Safe-Zone Overlay**.
 - **Authentic Platform Trade Dress**:
   - **Switch 2**: Nintendo Red (`#E60012`) top front banner with Joy-Con 2 lockup, solid red spine with vertical title & Nintendo pill, front ESRB badge, back screenshots, TV/Tabletop/Handheld Play Modes grid, and Gift Pass / UPC-A barcode.
   - **Xbox (One / Series X)**: Xbox Green (`#107C10`) + Series X|S angled header, charcoal or green spine, capability pills (`4K Ultra HD`, `HDR10`, `120 FPS`, `Smart Delivery`), player/storage matrix, and ESRB box.
-  - **Steam (PC)**: Steam Charcoal/Midnight (`#171A21`) header with Steam piston mark & `Steam Deck Verified` badge, dark or white spine, feature chips, 2-column PC/Mac Minimum & Recommended System Requirements table, and `"NOT FOR RESALE — DIGITAL STEAM GIFT"` pass.
-- **Custom Artwork + Procedural Fallbacks**: Drag and drop Front Key Art (with zoom, drag-to-pan, and bottom vignette contrast sliders), an optional transparent Title Logo PNG, and up to 3 gameplay screenshots — or prototype immediately with 5 built-in procedural backdrop themes.
-- **Digital Gift Pass or UPC-A Barcode**: Print a dedicated Redemption Code + `To / From` gift box on the back cover (pre-filled or blank to handwrite) or switch to a deterministic 95-module UPC-A barcode.
+  - **PlayStation 5**: Crisp retail white top header with PlayStation Blue (`#00439C`) bottom trim & `PS5` lockup, white/blue/black spine styles with blue PS5 cap, capability pills (`4K Ultra HD`, `HDR`, `DualSense Haptics`, `3D Audio`), and Players/Network/Storage/DualSense specs grid.
+  - **Steam (PC)**: Steam Charcoal/Midnight (`#171A21`) header with Steam piston mark, dark or white spine, feature chips, 2-column PC/Mac Minimum & Recommended System Requirements table, and `"NOT FOR RESALE — DIGITAL STEAM GIFT"` pass.
+- **Custom Artwork + Procedural Fallbacks**: Drag and drop Front Key Art and Back Key Art (both with live drag-to-pan, zoom, and contrast/scrim sliders), an optional transparent Title Logo PNG, and up to 3 gameplay screenshots — or prototype immediately with 5 built-in procedural backdrop themes.
+- **UPC-A Barcode or Digital Gift Pass**: Defaults to a deterministic 95-module UPC-A retail barcode, or switch to a dedicated Redemption Code + `To / From` digital gift box on the back cover.
 - **Save & Load Project JSON**: Save repeatable `.json` project files from the UI that also work directly in the CLI generator.
 - **Strict 100%-Scale PDF Export**: Embeds `/ViewerPreferences << /PrintScaling /None >>`, exact PDF `/MediaBox` & `/TrimBox` in physical points (`1 mm = 72 / 25.4 pt`), exterior corner trim marks, spine fold score ticks, and a **50.0 mm / 2.00 in physical calibration ruler**.
 
@@ -115,7 +117,7 @@ npm test
 2. **Check the 50 mm Calibration Bar**: Measure the ruler printed in the bottom margin before cutting — it must read **50.0 mm** (`2.00 in` at the red tick = `50.8 mm`).
 3. **Sheet Selection**:
    - **Switch 2 (`206 × 159 mm`)**: Fits **US Letter Landscape** and **A4 Landscape** with wide margins.
-   - **Xbox & Steam (`272 × 183 mm`)**: Use **A4 Landscape**, **US Legal Landscape**, or **Borderless US Letter** (US Letter is `279.4 mm` wide, leaving `3.7 mm` side margins).
+   - **Xbox, PlayStation 5 & Steam (`272 × 183 mm`)**: Use **A4 Landscape**, **US Legal Landscape**, or **Borderless US Letter** (US Letter is `279.4 mm` wide, leaving `3.7 mm` side margins).
 4. **Paper Stock**: `135–170 gsm` semi-gloss or glossy brochure paper gives a genuine retail finish and slides cleanly inside standard replacement cases.
 
 ---
@@ -127,7 +129,7 @@ npm test
 
 ## Trademark & Artwork Disclaimer
 
-Game Box Maker is an independent, non-commercial personal-gifting utility and is **not affiliated with, endorsed by, or sponsored by** Nintendo, Microsoft / Xbox, Valve / Steam, ESRB, or SteamGridDB. All trademarks, logos, and game artwork remain the property of their respective owners and are intended strictly for personal gift-wrapping use (`NOT FOR RESALE`).
+Game Box Maker is an independent, non-commercial personal-gifting utility and is **not affiliated with, endorsed by, or sponsored by** Nintendo, Microsoft / Xbox, Sony Interactive Entertainment / PlayStation, Valve / Steam, ESRB, or SteamGridDB. All trademarks, logos, and game artwork remain the property of their respective owners and are intended strictly for personal gift-wrapping use (`NOT FOR RESALE`).
 
 ## License
 
