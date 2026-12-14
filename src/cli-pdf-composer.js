@@ -1190,9 +1190,13 @@ function generateCoverPdfBuffer(rawState, options = {}) {
   c.fillRect(spineX, 0, spineW, H, spineStyle.bg);
 
   if (platform.id === 'switch2') {
-    c.strokeRect(spineX + 2.0, 5.0, 2.8, 5.8, spineStyle.fg, 0.45);
-    c.fillRect(spineX + 5.3, 5.0, 2.8, 5.8, spineStyle.fg);
-    c.drawText('2', spineX + spineW / 2, 15.8, 10.5, { bold: true, color: spineStyle.fg, align: 'center' });
+    const jcW = 2.6;
+    const jcGap = 0.6;
+    const totalW = jcW * 2 + jcGap;
+    const leftX = spineX + (spineW - totalW) / 2;
+    c.strokeRect(leftX, 4.8, jcW, 5.6, spineStyle.fg, 0.45);
+    c.fillRect(leftX + jcW + jcGap, 4.8, jcW, 5.6, spineStyle.fg);
+    c.drawText('2', spineX + spineW / 2, 15.2, 10.0, { bold: true, color: spineStyle.fg, align: 'center' });
   } else if (platform.id === 'xbox') {
     if (spineStyle.id === 'dark') {
       c.fillRect(spineX, 0, spineW, platform.frontBannerMm, '#107C10');

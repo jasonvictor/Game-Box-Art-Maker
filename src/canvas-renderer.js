@@ -274,42 +274,45 @@
 
   /**
    * Draws crisp vector Nintendo Switch 2 Joy-Con pair + bold "2" emblem.
+   * When `stacked` is true (for the narrow spine), `x` is the horizontal center
+   * and the "2" sits cleanly centered underneath the Joy-Con pair.
    */
-  function drawSwitch2Mark(ctx, x, y, size, color = '#FFFFFF', cutoutColor = '#E60012') {
+  function drawSwitch2Mark(ctx, x, y, size, color = '#FFFFFF', cutoutColor = '#E60012', stacked = false) {
     ctx.save();
     ctx.fillStyle = color;
     ctx.strokeStyle = color;
 
-    const iconW = size * 0.92;
-    const iconH = size * 0.92;
-    const halfW = iconW * 0.43;
-    const gap = iconW * 0.09;
+    const iconW = stacked ? size : size * 0.92;
+    const iconH = stacked ? size : size * 0.92;
+    const halfW = iconW * 0.44;
+    const gap = iconW - halfW * 2;
     const r = halfW * 0.46;
+    const startX = stacked ? x - iconW / 2 : x;
 
     // Left Joy-Con (outlined rounded capsule)
     ctx.lineWidth = Math.max(2, size * 0.085);
     ctx.beginPath();
-    ctx.moveTo(x + halfW, y + ctx.lineWidth / 2);
-    ctx.lineTo(x + r, y + ctx.lineWidth / 2);
-    ctx.quadraticCurveTo(x + ctx.lineWidth / 2, y + ctx.lineWidth / 2, x + ctx.lineWidth / 2, y + r);
-    ctx.lineTo(x + ctx.lineWidth / 2, y + iconH - r);
+    ctx.moveTo(startX + halfW, y + ctx.lineWidth / 2);
+    ctx.lineTo(startX + r, y + ctx.lineWidth / 2);
+    ctx.quadraticCurveTo(startX + ctx.lineWidth / 2, y + ctx.lineWidth / 2, startX + ctx.lineWidth / 2, y + r);
+    ctx.lineTo(startX + ctx.lineWidth / 2, y + iconH - r);
     ctx.quadraticCurveTo(
-      x + ctx.lineWidth / 2,
+      startX + ctx.lineWidth / 2,
       y + iconH - ctx.lineWidth / 2,
-      x + r,
+      startX + r,
       y + iconH - ctx.lineWidth / 2
     );
-    ctx.lineTo(x + halfW, y + iconH - ctx.lineWidth / 2);
+    ctx.lineTo(startX + halfW, y + iconH - ctx.lineWidth / 2);
     ctx.closePath();
     ctx.stroke();
 
     // Left stick dot
     ctx.beginPath();
-    ctx.arc(x + halfW * 0.54, y + iconH * 0.34, size * 0.085, 0, Math.PI * 2);
+    ctx.arc(startX + halfW * 0.54, y + iconH * 0.34, size * 0.085, 0, Math.PI * 2);
     ctx.fill();
 
     // Right Joy-Con (solid filled capsule)
-    const rx = x + halfW + gap;
+    const rx = startX + halfW + gap;
     ctx.beginPath();
     ctx.moveTo(rx, y);
     ctx.lineTo(rx + halfW - r, y);
@@ -326,15 +329,22 @@
     ctx.arc(rx + halfW * 0.48, y + iconH * 0.62, size * 0.09, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bold "2" numeral next to Joy-Cons
+    // Bold "2" numeral (underneath when stacked on spine, beside when horizontal on front)
     ctx.fillStyle = color;
-    ctx.font = `900 ${Math.round(size * 0.98)}px ${FONT_SANS}`;
-    ctx.textBaseline = 'top';
-    ctx.textAlign = 'left';
-    ctx.fillText('2', x + iconW + size * 0.14, y - size * 0.03);
+    if (stacked) {
+      ctx.font = `900 ${Math.round(size * 0.82)}px ${FONT_SANS}`;
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'center';
+      ctx.fillText('2', x, y + iconH + size * 0.14);
+    } else {
+      ctx.font = `900 ${Math.round(size * 0.98)}px ${FONT_SANS}`;
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+      ctx.fillText('2', startX + iconW + size * 0.14, y - size * 0.03);
+    }
 
     ctx.restore();
-    return iconW + size * 0.78;
+    return stacked ? iconW : iconW + size * 0.78;
   }
 
   /**
@@ -1116,14 +1126,15 @@
 
     // Platform Top Mark on Spine
     if (platform.id === 'switch2') {
-      const markSize = sw * 0.62;
+      const markSize = sw * 0.56;
       drawSwitch2Mark(
         ctx,
-        sx + (sw - markSize * 1.62) / 2,
-        sy + my(5.0),
+        sx + sw / 2,
+        sy + my(4.8),
         markSize,
         fgColor,
-        styleObj.bg
+        styleObj.bg,
+        true
       );
     } else if (platform.id === 'xbox') {
       const capH = my(platform.frontBannerMm);
