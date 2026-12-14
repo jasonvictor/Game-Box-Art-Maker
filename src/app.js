@@ -30,21 +30,21 @@
   const PLATFORM_DEFAULTS = {
     switch2: {
       editionBadge: 'DIGITAL GIFT EDITION',
-      frontCallout: 'FULL GAME DOWNLOAD',
+      frontCallout: '',
       giftBadgeText: 'DIGITAL GAME GIFT — NOT FOR RESALE',
       giftCode: 'XXXX-XXXX-XXXX-XXXX',
       accentColor: '#FFD166'
     },
     xbox: {
       editionBadge: 'OPTIMIZED FOR SERIES X|S',
-      frontCallout: 'SMART DELIVERY',
+      frontCallout: '',
       giftBadgeText: 'DIGITAL GIFT EDITION — REDEEM ON XBOX',
       giftCode: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',
       accentColor: '#9EF01A'
     },
     steam: {
       editionBadge: 'STEAM DIGITAL GIFT',
-      frontCallout: 'PC DIGITAL EDITION',
+      frontCallout: '',
       giftBadgeText: 'NOT FOR RESALE — DIGITAL STEAM GIFT',
       giftCode: 'XXXXX-XXXXX-XXXXX',
       accentColor: '#66C0F4'
